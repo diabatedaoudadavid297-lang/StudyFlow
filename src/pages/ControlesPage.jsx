@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   BookOpen,
   Calendar,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   ClipboardCheck,
@@ -26,15 +27,18 @@ import {
   separerControles,
 } from '../lib/dates'
 import {
+  formatDuree,
+  getRevisedControleIds,
+  getTempsReviseParControle,
+} from '../lib/horaires'
+import {
   createControle,
   deleteControle,
   listControles,
   updateControle,
 } from '../services/controlesService'
 import { listMatieres } from '../services/matieresService'
-
-// Sera alimente par les sessions de revision terminees au Jalon 5.
-const EMPTY_REVISED_IDS = new Set()
+import { listRevisions } from '../services/revisionsService'
 
 function getBadgeClasses(controle, revisedIds, referenceDate) {
   const jours = getJoursRestants(controle.date_controle, referenceDate)
@@ -53,6 +57,7 @@ export default function ControlesPage() {
 
   const [matieres, setMatieres] = useState([])
   const [controles, setControles] = useState([])
+  const [revisions, setRevisions] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [showPast, setShowPast] = useState(false)
@@ -75,12 +80,14 @@ export default function ControlesPage() {
     setLoading(true)
     setLoadError('')
     try {
-      const [matieresData, controlesData] = await Promise.all([
+      const [matieresData, controlesData, revisionsData] = await Promise.all([
         listMatieres(user.id),
         listControles(user.id),
+        listRevisions(user.id),
       ])
       setMatieres(matieresData)
       setControles(controlesData)
+      setRevisions(revisionsData)
     } catch (error) {
       setLoadError(error.message || 'Impossible de charger vos contrôles.')
     } finally {
@@ -110,11 +117,14 @@ export default function ControlesPage() {
     return map
   }, [matieres])
 
-  const referenceDate = useMemo(() => new Date(), [controles])
+  const revisedControleIds = useMemo(() => getRevisedControleIds(revisions), [revisions])
+  const tempsReviseParControle = useMemo(() => getTempsReviseParControle(revisions), [revisions])
+
+  const referenceDate = useMemo(() => new Date(), [controles, revisions])
 
   const { aVenir, passes } = useMemo(
-    () => separerControles(controles, EMPTY_REVISED_IDS, referenceDate),
-    [controles, referenceDate]
+    () => separerControles(controles, revisedControleIds, referenceDate),
+    [controles, revisedControleIds, referenceDate]
   )
 
   function getMatiereInfo(controle) {
@@ -235,8 +245,9 @@ export default function ControlesPage() {
     const couleurMatiere = matiereInfo?.couleur || '#5E81AC'
     const jours = getJoursRestants(controle.date_controle, referenceDate)
     const countdown = getCountdownLabel(jours)
-    const alerte = !isPast && isControleAlerte(controle, EMPTY_REVISED_IDS, referenceDate)
-    const badgeClass = getBadgeClasses(controle, EMPTY_REVISED_IDS, referenceDate)
+    const alerte = !isPast && isControleAlerte(controle, revisedControleIds, referenceDate)
+    const badgeClass = getBadgeClasses(controle, revisedControleIds, referenceDate)
+    const minutesRevisees = tempsReviseParControle.get(String(controle.id)) || 0
 
     return (
       <li
@@ -265,6 +276,12 @@ export default function ControlesPage() {
                   )}
                   {countdown}
                 </span>
+                {minutesRevisees > 0 && (
+                  <span className="badge badge-success badge-soft badge-sm gap-1 font-medium">
+                    <CheckCircle2 className="h-3 w-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+                    Révisé : {formatDuree(minutesRevisees)}
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/70">
@@ -311,7 +328,7 @@ export default function ControlesPage() {
             Contrôles
           </h1>
           <p className="text-sm text-base-content/70">
-            Suivez vos examens à venir et repérez rapidement les échéances prioritaires.
+            Suivez vos examens à venir, leur temps révisé et les échéances prioritaires.
           </p>
         </div>
 
@@ -508,7 +525,7 @@ export default function ControlesPage() {
                   id="controle-coefficient"
                   name="coefficient"
                   type="number"
-                  step="0.25"
+                  step="0.01"
                   min="0.01"
                   max="99.99"
                   required

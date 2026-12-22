@@ -31,6 +31,17 @@ export function formatLocalDateISO(date = new Date()) {
   return `${year}-${month}-${day}`
 }
 
+/**
+ * Retourne le jour de semaine ISO (1 = Lundi ... 7 = Dimanche) en heure locale.
+ */
+export function getJourSemaineISO(dateOrString = new Date()) {
+  const date =
+    typeof dateOrString === 'string' ? parseLocalDate(dateOrString) : dateOrString
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return null
+  const day = date.getDay()
+  return day === 0 ? 7 : day
+}
+
 export function formatDateFR(dateStr) {
   const date = parseLocalDate(dateStr)
   if (!date) return dateStr || ''
