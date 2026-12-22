@@ -2,3 +2,12 @@
 @plugin "daisyui" {
   themes: nord --default;
 }
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overscroll-behavior: contain;
+  overflow: hidden;
+}

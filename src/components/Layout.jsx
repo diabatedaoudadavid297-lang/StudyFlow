@@ -1,12 +1,17 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
+  AlertCircle,
   BookOpen,
   CalendarDays,
   ClipboardCheck,
   GraduationCap,
   LayoutDashboard,
   ListChecks,
+  LogOut,
+  User,
 } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 
 const navItems = [
   { to: '/', label: 'Tableau de bord', shortLabel: 'Accueil', icon: LayoutDashboard, end: true },
@@ -17,6 +22,31 @@ const navItems = [
 ]
 
 export default function Layout() {
+  const { user, profile, signOut } = useAuth()
+  const navigate = useNavigate()
+  const [signingOut, setSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState('')
+
+  const displayName =
+    profile?.nom || user?.user_metadata?.nom || user?.email?.split('@')[0] || 'Étudiant'
+
+  async function handleSignOut() {
+    setSignOutError('')
+    setSigningOut(true)
+    try {
+      const { error } = await signOut()
+      if (error) {
+        setSignOutError('Impossible de vous déconnecter pour le moment. Veuillez réessayer.')
+        return
+      }
+      navigate('/connexion', { replace: true })
+    } catch {
+      setSignOutError('Impossible de vous déconnecter pour le moment. Veuillez réessayer.')
+    } finally {
+      setSigningOut(false)
+    }
+  }
+
   return (
     <div className="min-h-dvh bg-base-200 text-base-content md:flex">
       <aside className="md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:border-r md:border-base-300 md:bg-base-100">
@@ -65,21 +95,65 @@ export default function Layout() {
           </ul>
         </nav>
 
-        <div className="hidden border-t border-base-300 px-5 py-3 text-xs text-base-content/55 md:block">
-          Socle &amp; Design — Jalon 1
+        <div className="hidden space-y-2.5 border-t border-base-300 px-4 py-4 md:block">
+          <div className="flex items-center gap-2.5 px-1">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-base-200 text-base-content/70">
+              <User className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{displayName}</p>
+              {user?.email && (
+                <p className="truncate text-xs text-base-content/60">{user.email}</p>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className="btn btn-ghost btn-sm w-full justify-start gap-2.5 text-base-content/80 hover:bg-base-200 hover:text-base-content"
+          >
+            <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{signingOut ? 'Déconnexion...' : 'Déconnexion'}</span>
+          </button>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center gap-2.5 border-b border-base-300 bg-base-100/95 px-4 py-3 backdrop-blur md:hidden">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
-            <GraduationCap className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-          </span>
-          <span className="text-base font-semibold tracking-tight">Organisateur Étudiant</span>
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-base-300 bg-base-100/95 px-4 py-2.5 backdrop-blur md:hidden">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              <GraduationCap className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold tracking-tight leading-tight">
+                Organisateur Étudiant
+              </p>
+              <p className="truncate text-xs text-base-content/65 leading-tight">{displayName}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            aria-label="Déconnexion"
+            className="btn btn-ghost btn-sm shrink-0 gap-1.5 px-2 text-base-content/80 sm:px-3"
+          >
+            <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span className="hidden text-xs font-medium sm:inline">Déconnexion</span>
+          </button>
         </header>
 
         <main className="flex-1 px-4 pb-24 pt-6 sm:px-6 md:px-8 md:pb-10 md:pt-8">
-          <div className="mx-auto w-full max-w-5xl">
+          <div className="mx-auto w-full max-w-5xl space-y-4">
+            {signOutError && (
+              <div role="alert" className="alert alert-error alert-soft text-sm">
+                <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>{signOutError}</span>
+              </div>
+            )}
             <Outlet />
           </div>
         </main>
