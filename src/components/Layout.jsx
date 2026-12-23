@@ -56,7 +56,7 @@ export default function Layout() {
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-bold tracking-tight text-base-content">
-              Organisateur
+              StudyFlow
             </p>
             <p className="truncate text-xs text-base-content/55">Espace étudiant</p>
           </div>
@@ -143,7 +143,7 @@ export default function Layout() {
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold leading-tight tracking-tight text-base-content">
-                Organisateur
+                StudyFlow
               </p>
               <p className="truncate text-xs leading-tight text-base-content/60">{displayName}</p>
             </div>

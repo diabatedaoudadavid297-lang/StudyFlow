@@ -46,7 +46,7 @@ export default function ConnexionPage() {
           </span>
           <div className="space-y-1">
             <h1 className="text-2xl font-bold tracking-tight text-base-content">
-              Organisateur Étudiant
+              StudyFlow
             </h1>
             <p className="text-sm text-base-content/65">
               Connectez-vous pour retrouver vos cours, contrôles et révisions.

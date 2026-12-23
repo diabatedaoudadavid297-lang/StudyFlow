@@ -65,7 +65,7 @@ export default function InscriptionPage() {
           </span>
           <div className="space-y-1">
             <h1 className="text-2xl font-bold tracking-tight text-base-content">
-              Organisateur Étudiant
+              StudyFlow
             </h1>
             <p className="text-sm text-base-content/65">
               Créez votre compte pour centraliser votre planning et vos révisions.
