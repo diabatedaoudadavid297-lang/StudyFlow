@@ -46,26 +46,29 @@ export default function ConfirmDialog({
         }
       }}
     >
-      <div className="modal-box max-w-md border border-base-300 bg-base-100 p-6">
-        <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-error/15 text-error">
+      <div className="modal-box max-w-md rounded-2xl border border-base-300 bg-base-100 p-6 shadow-xl">
+        <div className="flex items-start gap-3.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-error/10 text-error">
             <AlertTriangle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </span>
-          <div className="min-w-0 space-y-2">
-            <h1 id={titleId} className="text-base font-semibold tracking-tight text-base-content">
+          <div className="min-w-0 space-y-1.5">
+            <h1 id={titleId} className="text-base font-bold tracking-tight text-base-content">
               {title}
             </h1>
-            <p className="text-sm leading-relaxed text-base-content/75">{message}</p>
+            <p className="text-sm leading-relaxed text-base-content/70">{message}</p>
           </div>
         </div>
 
         {errorMessage && (
-          <div role="alert" className="alert alert-error alert-soft mt-4 text-sm">
+          <div
+            role="alert"
+            className="alert alert-error alert-soft mt-4 border border-error/25 text-sm"
+          >
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <div className="modal-action mt-6">
+        <div className="modal-action mt-6 gap-2">
           <button
             type="button"
             autoFocus

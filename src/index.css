@@ -1,6 +1,91 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-  themes: nord --default;
+  themes: false;
+}
+@plugin "daisyui/theme" {
+  name: "saas-indigo";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f8fafc;
+  --color-base-300: #e2e8f0;
+  --color-base-content: #0f172a;
+
+  --color-primary: #4f46e5;
+  --color-primary-content: #ffffff;
+
+  --color-secondary: #334155;
+  --color-secondary-content: #ffffff;
+
+  --color-accent: #2563eb;
+  --color-accent-content: #ffffff;
+
+  --color-neutral: #1e293b;
+  --color-neutral-content: #f8fafc;
+
+  --color-info: #0284c7;
+  --color-info-content: #ffffff;
+
+  --color-success: #059669;
+  --color-success-content: #ffffff;
+
+  --color-warning: #d97706;
+  --color-warning-content: #ffffff;
+
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.625rem;
+  --radius-box: 0.875rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@layer base {
+  html {
+    font-family:
+      Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-base-200);
+    color: var(--color-base-content);
+  }
+}
+
+.surface-card {
+  background-color: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
+  border-radius: var(--radius-box);
+  box-shadow:
+    0 1px 2px 0 rgb(15 23 42 / 0.04),
+    0 1px 3px -1px rgb(15 23 42 / 0.03);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.surface-card-hover:hover {
+  border-color: #cbd5e1;
+  box-shadow:
+    0 4px 10px -2px rgb(15 23 42 / 0.06),
+    0 2px 4px -2px rgb(15 23 42 / 0.04);
+}
+
+.auth-backdrop {
+  background-color: var(--color-base-200);
+  background-image:
+    radial-gradient(at 15% 15%, rgb(79 70 229 / 0.07) 0px, transparent 48%),
+    radial-gradient(at 85% 85%, rgb(37 99 235 / 0.06) 0px, transparent 48%);
 }
 
 dialog:modal {
@@ -10,4 +95,6 @@ dialog:modal {
 dialog::backdrop {
   overscroll-behavior: contain;
   overflow: hidden;
+  background-color: rgb(15 23 42 / 0.42);
+  backdrop-filter: blur(2px);
 }

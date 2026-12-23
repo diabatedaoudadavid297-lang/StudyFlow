@@ -242,10 +242,10 @@ export default function EmploiDuTempsPage() {
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-base-content sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-base-content sm:text-3xl">
             Emploi du temps
           </h1>
-          <p className="text-sm text-base-content/70">
+          <p className="text-sm text-base-content/65">
             Vos cours hebdomadaires récurrents du lundi au dimanche.
           </p>
         </div>
@@ -259,7 +259,10 @@ export default function EmploiDuTempsPage() {
       </header>
 
       {loadError && (
-        <div role="alert" className="alert alert-error alert-soft justify-between text-sm">
+        <div
+          role="alert"
+          className="alert alert-error alert-soft justify-between border border-error/25 text-sm"
+        >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{loadError}</span>
@@ -271,43 +274,41 @@ export default function EmploiDuTempsPage() {
       )}
 
       {loading ? (
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body flex-row items-center justify-center gap-3 py-16 text-sm text-base-content/70">
-            <span className="loading loading-spinner loading-md text-primary" aria-hidden="true" />
-            <span>Chargement de l'emploi du temps...</span>
-          </div>
+        <div className="surface-card flex flex-row items-center justify-center gap-3 py-16 text-sm text-base-content/65">
+          <span className="loading loading-spinner loading-md text-primary" aria-hidden="true" />
+          <span>Chargement de l'emploi du temps...</span>
         </div>
       ) : matieres.length === 0 && !loadError ? (
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body items-center px-6 py-12 text-center sm:py-16">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-base-200 text-primary">
+        <div className="surface-card">
+          <div className="flex flex-col items-center px-6 py-14 text-center sm:py-16">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <BookOpen className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-medium">Créez d'abord une matière</p>
-            <p className="max-w-md text-sm leading-relaxed text-base-content/70">
+            <p className="text-base font-bold text-base-content">Créez d'abord une matière</p>
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-base-content/65">
               Vous devez enregistrer au moins une matière avant de pouvoir ajouter des cours à votre
               emploi du temps.
             </p>
-            <Link to="/matieres" className="btn btn-primary btn-sm mt-4">
+            <Link to="/matieres" className="btn btn-primary btn-sm mt-5">
               <span>Aller aux matières</span>
             </Link>
           </div>
         </div>
       ) : emplois.length === 0 && !loadError ? (
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body items-center px-6 py-12 text-center sm:py-16">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-base-200 text-primary">
+        <div className="surface-card">
+          <div className="flex flex-col items-center px-6 py-14 text-center sm:py-16">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <CalendarDays className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-medium">Aucun cours enregistré</p>
-            <p className="max-w-md text-sm leading-relaxed text-base-content/70">
+            <p className="text-base font-bold text-base-content">Aucun cours enregistré</p>
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-base-content/65">
               Ajoutez vos créneaux de cours pour visualiser votre semaine et éviter tout
               chevauchement horaire.
             </p>
             <button
               type="button"
               onClick={() => openCreateForm(1)}
-              className="btn btn-primary btn-sm mt-4"
+              className="btn btn-primary btn-sm mt-5"
             >
               <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               <span>Ajouter un cours</span>
@@ -315,95 +316,98 @@ export default function EmploiDuTempsPage() {
           </div>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {coursParJour.map((groupe) => (
-            <div
-              key={groupe.value}
-              className="card border border-base-300 bg-base-100 shadow-xs"
-            >
-              <div className="card-body gap-3 p-4 sm:p-5">
-                <div className="flex items-center justify-between gap-2 border-b border-base-200 pb-2.5">
-                  <h2 className="text-base font-semibold tracking-tight text-base-content">
+            <div key={groupe.value} className="surface-card p-4 sm:p-5">
+              <div className="mb-3 flex items-center justify-between gap-2 border-b border-base-300/75 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <CalendarDays className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <h2 className="text-base font-bold tracking-tight text-base-content">
                     {groupe.label}
                   </h2>
-                  <button
-                    type="button"
-                    onClick={() => openCreateForm(groupe.value)}
-                    aria-label={`Ajouter un cours le ${groupe.label}`}
-                    className="btn btn-ghost btn-xs gap-1 text-base-content/70 hover:text-base-content"
-                  >
-                    <Plus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-                    <span>Ajouter</span>
-                  </button>
+                  <span className="badge badge-ghost badge-sm font-mono tabular-nums">
+                    {groupe.cours.length}
+                  </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => openCreateForm(groupe.value)}
+                  aria-label={`Ajouter un cours le ${groupe.label}`}
+                  className="btn btn-ghost btn-xs gap-1 rounded-lg text-primary hover:bg-primary/10"
+                >
+                  <Plus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                  <span>Ajouter</span>
+                </button>
+              </div>
 
-                <ul className="divide-y divide-base-200">
-                  {groupe.cours.map((cours) => {
-                    const matiereInfo = getMatiereInfo(cours)
-                    const nomMatiere = matiereInfo?.nom || 'Matière'
-                    const couleurMatiere = matiereInfo?.couleur || '#5E81AC'
+              <ul className="divide-y divide-base-300/60">
+                {groupe.cours.map((cours) => {
+                  const matiereInfo = getMatiereInfo(cours)
+                  const nomMatiere = matiereInfo?.nom || 'Matière'
+                  const couleurMatiere = matiereInfo?.couleur || '#4F46E5'
 
-                    return (
-                      <li
-                        key={cours.id}
-                        className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-1 last:pb-1 sm:flex-nowrap"
-                      >
-                        <div className="flex min-w-0 items-center gap-3.5">
-                          <span
-                            className="h-10 w-1 shrink-0 rounded-full"
-                            style={{ backgroundColor: couleurMatiere }}
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0 space-y-0.5">
-                            <p className="truncate text-sm font-semibold text-base-content">
-                              {nomMatiere}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/70">
-                              <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                                <Clock
-                                  className="h-3.5 w-3.5 shrink-0"
+                  return (
+                    <li
+                      key={cours.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg px-1 py-3 transition-colors first:pt-1 last:pb-1 hover:bg-base-200/50 sm:flex-nowrap"
+                    >
+                      <div className="flex min-w-0 items-center gap-3.5">
+                        <span
+                          className="h-10 w-1 shrink-0 rounded-full"
+                          style={{ backgroundColor: couleurMatiere }}
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0 space-y-1">
+                          <p className="truncate text-sm font-semibold text-base-content">
+                            {nomMatiere}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/65">
+                            <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                              <Clock
+                                className="h-3.5 w-3.5 shrink-0"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
+                              {formatHeure(cours.heure_debut)} - {formatHeure(cours.heure_fin)}
+                            </span>
+                            {cours.salle && (
+                              <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-1.5 py-0.5 text-[11px] font-medium text-base-content/75">
+                                <MapPin
+                                  className="h-3 w-3 shrink-0"
                                   strokeWidth={1.75}
                                   aria-hidden="true"
                                 />
-                                {formatHeure(cours.heure_debut)} - {formatHeure(cours.heure_fin)}
+                                <span className="truncate">{cours.salle}</span>
                               </span>
-                              {cours.salle && (
-                                <span className="inline-flex items-center gap-1">
-                                  <MapPin
-                                    className="h-3.5 w-3.5 shrink-0"
-                                    strokeWidth={1.75}
-                                    aria-hidden="true"
-                                  />
-                                  <span className="truncate">{cours.salle}</span>
-                                </span>
-                              )}
-                            </div>
+                            )}
                           </div>
                         </div>
+                      </div>
 
-                        <div className="flex shrink-0 items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => openEditForm(cours)}
-                            aria-label={`Modifier le cours de ${nomMatiere} du ${groupe.label}`}
-                            className="btn btn-ghost btn-sm btn-square text-base-content/70 hover:text-base-content"
-                          >
-                            <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openDeleteConfirm(cours)}
-                            aria-label={`Supprimer le cours de ${nomMatiere} du ${groupe.label}`}
-                            className="btn btn-ghost btn-sm btn-square text-base-content/70 hover:text-error"
-                          >
-                            <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                          </button>
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEditForm(cours)}
+                          aria-label={`Modifier le cours de ${nomMatiere} du ${groupe.label}`}
+                          className="btn btn-ghost btn-sm btn-square rounded-lg text-base-content/60 hover:bg-base-200 hover:text-base-content"
+                        >
+                          <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openDeleteConfirm(cours)}
+                          aria-label={`Supprimer le cours de ${nomMatiere} du ${groupe.label}`}
+                          className="btn btn-ghost btn-sm btn-square rounded-lg text-base-content/60 hover:bg-error/10 hover:text-error"
+                        >
+                          <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
             </div>
           ))}
         </div>
@@ -418,9 +422,9 @@ export default function EmploiDuTempsPage() {
           if (saving) event.preventDefault()
         }}
       >
-        <div className="modal-box max-w-md border border-base-300 bg-base-100 p-6">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <h1 id={formTitleId} className="text-lg font-semibold tracking-tight">
+        <div className="modal-box max-w-md rounded-2xl border border-base-300 bg-base-100 p-6 shadow-xl">
+          <div className="mb-5 flex items-center justify-between gap-2">
+            <h1 id={formTitleId} className="text-lg font-bold tracking-tight text-base-content">
               {editingCours ? 'Modifier le cours' : 'Nouveau cours'}
             </h1>
             <button
@@ -428,14 +432,17 @@ export default function EmploiDuTempsPage() {
               onClick={closeForm}
               disabled={saving}
               aria-label="Fermer"
-              className="btn btn-ghost btn-sm btn-square text-base-content/60"
+              className="btn btn-ghost btn-sm btn-square text-base-content/55 hover:text-base-content"
             >
               <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
 
           {formError && (
-            <div role="alert" className="alert alert-error alert-soft mb-4 text-sm">
+            <div
+              role="alert"
+              className="alert alert-error alert-soft mb-4 border border-error/25 text-sm"
+            >
               <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{formError}</span>
             </div>
@@ -453,7 +460,7 @@ export default function EmploiDuTempsPage() {
                 required
                 value={matiereId}
                 onChange={(event) => setMatiereId(event.target.value)}
-                className="select select-bordered w-full"
+                className="select select-bordered w-full bg-base-100"
               >
                 {matieres.map((matiere) => (
                   <option key={matiere.id} value={String(matiere.id)}>
@@ -473,7 +480,7 @@ export default function EmploiDuTempsPage() {
                 required
                 value={jourSemaine}
                 onChange={(event) => setJourSemaine(event.target.value)}
-                className="select select-bordered w-full"
+                className="select select-bordered w-full bg-base-100"
               >
                 {JOURS_SEMAINE.map((jour) => (
                   <option key={jour.value} value={String(jour.value)}>
@@ -495,7 +502,7 @@ export default function EmploiDuTempsPage() {
                   required
                   value={heureDebut}
                   onChange={(event) => setHeureDebut(event.target.value)}
-                  className="input input-bordered w-full"
+                  className="input input-bordered w-full bg-base-100"
                 />
               </div>
 
@@ -510,7 +517,7 @@ export default function EmploiDuTempsPage() {
                   required
                   value={heureFin}
                   onChange={(event) => setHeureFin(event.target.value)}
-                  className="input input-bordered w-full"
+                  className="input input-bordered w-full bg-base-100"
                 />
               </div>
             </div>
@@ -526,11 +533,11 @@ export default function EmploiDuTempsPage() {
                 value={salle}
                 onChange={(event) => setSalle(event.target.value)}
                 placeholder="Ex. Salle B204"
-                className="input input-bordered w-full"
+                className="input input-bordered w-full bg-base-100"
               />
             </div>
 
-            <div className="modal-action mt-6">
+            <div className="modal-action mt-6 gap-2">
               <button type="button" onClick={closeForm} disabled={saving} className="btn btn-ghost">
                 Annuler
               </button>

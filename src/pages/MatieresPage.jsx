@@ -158,10 +158,10 @@ export default function MatieresPage() {
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-base-content sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-base-content sm:text-3xl">
             Matières
           </h1>
-          <p className="text-sm text-base-content/70">
+          <p className="text-sm text-base-content/65">
             Organisez vos matières et attribuez-leur une couleur pour repérer rapidement vos cours.
           </p>
         </div>
@@ -173,7 +173,10 @@ export default function MatieresPage() {
       </header>
 
       {loadError && (
-        <div role="alert" className="alert alert-error alert-soft justify-between text-sm">
+        <div
+          role="alert"
+          className="alert alert-error alert-soft justify-between border border-error/25 text-sm"
+        >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{loadError}</span>
@@ -185,23 +188,21 @@ export default function MatieresPage() {
       )}
 
       {loading ? (
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body flex-row items-center justify-center gap-3 py-16 text-sm text-base-content/70">
-            <span className="loading loading-spinner loading-md text-primary" aria-hidden="true" />
-            <span>Chargement des matières...</span>
-          </div>
+        <div className="surface-card flex flex-row items-center justify-center gap-3 py-16 text-sm text-base-content/65">
+          <span className="loading loading-spinner loading-md text-primary" aria-hidden="true" />
+          <span>Chargement des matières...</span>
         </div>
       ) : matieres.length === 0 && !loadError ? (
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body items-center px-6 py-12 text-center sm:py-16">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-base-200 text-primary">
+        <div className="surface-card">
+          <div className="flex flex-col items-center px-6 py-14 text-center sm:py-16">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <BookOpen className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-medium">Aucune matière enregistrée</p>
-            <p className="max-w-md text-sm leading-relaxed text-base-content/70">
+            <p className="text-base font-bold text-base-content">Aucune matière enregistrée</p>
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-base-content/65">
               Créez votre première matière pour pouvoir construire votre emploi du temps.
             </p>
-            <button type="button" onClick={openCreateForm} className="btn btn-primary btn-sm mt-4">
+            <button type="button" onClick={openCreateForm} className="btn btn-primary btn-sm mt-5">
               <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               <span>Créer une matière</span>
             </button>
@@ -211,24 +212,30 @@ export default function MatieresPage() {
         matieres.length > 0 && (
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {matieres.map((matiere) => (
-              <li
-                key={matiere.id}
-                className="card border border-base-300 bg-base-100 shadow-xs transition-shadow hover:shadow-sm"
-              >
-                <div className="card-body flex-row items-center justify-between gap-3 p-4">
+              <li key={matiere.id} className="surface-card surface-card-hover overflow-hidden">
+                <div className="flex items-center justify-between gap-3 p-4">
                   <div className="flex min-w-0 items-center gap-3">
                     <span
-                      className="h-4 w-4 shrink-0 rounded-full border border-base-content/15"
-                      style={{ backgroundColor: matiere.couleur }}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-base-content/10"
+                      style={{ backgroundColor: `${matiere.couleur}1a`, color: matiere.couleur }}
                       aria-hidden="true"
-                    />
+                    >
+                      <BookOpen className="h-5 w-5" strokeWidth={1.75} />
+                    </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-base-content">
                         {matiere.nom}
                       </p>
-                      <p className="text-xs font-mono uppercase text-base-content/55">
-                        {matiere.couleur}
-                      </p>
+                      <div className="mt-0.5 flex items-center gap-1.5">
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: matiere.couleur }}
+                          aria-hidden="true"
+                        />
+                        <p className="font-mono text-[11px] uppercase text-base-content/55">
+                          {matiere.couleur}
+                        </p>
+                      </div>
                     </div>
                   </div>
 
@@ -237,7 +244,7 @@ export default function MatieresPage() {
                       type="button"
                       onClick={() => openEditForm(matiere)}
                       aria-label={`Modifier ${matiere.nom}`}
-                      className="btn btn-ghost btn-sm btn-square text-base-content/70 hover:text-base-content"
+                      className="btn btn-ghost btn-sm btn-square rounded-lg text-base-content/60 hover:bg-base-200 hover:text-base-content"
                     >
                       <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </button>
@@ -245,7 +252,7 @@ export default function MatieresPage() {
                       type="button"
                       onClick={() => openDeleteConfirm(matiere)}
                       aria-label={`Supprimer ${matiere.nom}`}
-                      className="btn btn-ghost btn-sm btn-square text-base-content/70 hover:text-error"
+                      className="btn btn-ghost btn-sm btn-square rounded-lg text-base-content/60 hover:bg-error/10 hover:text-error"
                     >
                       <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </button>
@@ -266,9 +273,9 @@ export default function MatieresPage() {
           if (saving) event.preventDefault()
         }}
       >
-        <div className="modal-box max-w-md border border-base-300 bg-base-100 p-6">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <h1 id={formTitleId} className="text-lg font-semibold tracking-tight">
+        <div className="modal-box max-w-md rounded-2xl border border-base-300 bg-base-100 p-6 shadow-xl">
+          <div className="mb-5 flex items-center justify-between gap-2">
+            <h1 id={formTitleId} className="text-lg font-bold tracking-tight text-base-content">
               {editingMatiere ? 'Modifier la matière' : 'Nouvelle matière'}
             </h1>
             <button
@@ -276,14 +283,17 @@ export default function MatieresPage() {
               onClick={closeForm}
               disabled={saving}
               aria-label="Fermer"
-              className="btn btn-ghost btn-sm btn-square text-base-content/60"
+              className="btn btn-ghost btn-sm btn-square text-base-content/55 hover:text-base-content"
             >
               <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
 
           {formError && (
-            <div role="alert" className="alert alert-error alert-soft mb-4 text-sm">
+            <div
+              role="alert"
+              className="alert alert-error alert-soft mb-4 border border-error/25 text-sm"
+            >
               <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{formError}</span>
             </div>
@@ -303,13 +313,13 @@ export default function MatieresPage() {
                 value={nom}
                 onChange={(event) => setNom(event.target.value)}
                 placeholder="Ex. Mathématiques"
-                className="input input-bordered w-full"
+                className="input input-bordered w-full bg-base-100"
               />
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               <span className="block text-sm font-medium">Couleur</span>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5">
                 {COULEURS_MATIERES.map((swatch) => {
                   const selected = couleur.toLowerCase() === swatch.value.toLowerCase()
                   return (
@@ -323,8 +333,8 @@ export default function MatieresPage() {
                       className={[
                         'h-8 w-8 rounded-full border transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                         selected
-                          ? 'scale-110 border-base-content ring-2 ring-primary/40'
-                          : 'border-base-content/20 hover:scale-105',
+                          ? 'scale-110 border-base-content ring-2 ring-primary/30'
+                          : 'border-base-content/15 hover:scale-105',
                       ].join(' ')}
                       style={{ backgroundColor: swatch.value }}
                     />
@@ -332,9 +342,9 @@ export default function MatieresPage() {
                 })}
               </div>
 
-              <div className="flex items-center gap-3 pt-1">
-                <label htmlFor="matiere-couleur" className="text-xs text-base-content/70">
-                  Couleur personnalisée :
+              <div className="flex items-center gap-3 rounded-xl border border-base-300 bg-base-200/60 px-3 py-2">
+                <label htmlFor="matiere-couleur" className="text-xs font-medium text-base-content/70">
+                  Couleur personnalisée
                 </label>
                 <input
                   id="matiere-couleur"
@@ -342,13 +352,13 @@ export default function MatieresPage() {
                   type="color"
                   value={isValidHexColor(couleur) ? couleur : DEFAULT_COLOR}
                   onChange={(event) => setCouleur(event.target.value.toUpperCase())}
-                  className="h-8 w-12 cursor-pointer rounded border border-base-300 bg-base-100 p-0.5"
+                  className="ml-auto h-8 w-12 cursor-pointer rounded-lg border border-base-300 bg-base-100 p-0.5"
                 />
                 <span className="font-mono text-xs uppercase text-base-content/70">{couleur}</span>
               </div>
             </div>
 
-            <div className="modal-action mt-6">
+            <div className="modal-action mt-6 gap-2">
               <button type="button" onClick={closeForm} disabled={saving} className="btn btn-ghost">
                 Annuler
               </button>

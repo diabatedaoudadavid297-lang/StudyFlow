@@ -50,19 +50,21 @@ export default function Layout() {
   return (
     <div className="min-h-dvh bg-base-200 text-base-content md:flex">
       <aside className="md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:border-r md:border-base-300 md:bg-base-100">
-        <div className="hidden items-center gap-3 border-b border-base-300 px-5 py-5 md:flex">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
+        <div className="hidden items-center gap-3 border-b border-base-300/80 px-5 py-5 md:flex">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-content shadow-xs">
             <GraduationCap className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold tracking-tight">Organisateur Étudiant</p>
-            <p className="truncate text-xs text-base-content/60">Planification V1</p>
+            <p className="truncate text-sm font-bold tracking-tight text-base-content">
+              Organisateur
+            </p>
+            <p className="truncate text-xs text-base-content/55">Espace étudiant</p>
           </div>
         </div>
 
         <nav
           aria-label="Navigation principale"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-base-300 bg-base-100/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:static md:flex-1 md:overflow-y-auto md:border-t-0 md:bg-transparent md:px-3 md:py-4 md:pb-4 md:backdrop-blur-none"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-base-300 bg-base-100/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:static md:flex-1 md:overflow-y-auto md:border-t-0 md:bg-transparent md:px-3 md:py-4 md:pb-4 md:backdrop-blur-none"
         >
           <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-1">
             {navItems.map((item) => {
@@ -74,20 +76,33 @@ export default function Layout() {
                     end={item.end}
                     className={({ isActive }) =>
                       [
-                        'relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary md:min-h-10 md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-3 md:py-2.5 md:text-sm',
+                        'group relative flex min-h-15 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary md:min-h-10 md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-3 md:py-2.5 md:text-sm',
                         isActive
-                          ? 'font-semibold text-primary before:absolute before:inset-x-3 before:top-0 before:h-0.5 before:rounded-b before:bg-primary md:bg-primary/10 md:before:inset-y-2 md:before:left-0 md:before:right-auto md:before:h-auto md:before:w-1 md:before:rounded-r'
-                          : 'text-base-content/70 hover:bg-base-200/70 hover:text-base-content',
+                          ? 'font-semibold text-primary before:absolute before:inset-x-4 before:top-0 before:h-0.5 before:rounded-b-full before:bg-primary md:bg-primary/8 md:before:inset-y-2 md:before:left-0 md:before:right-auto md:before:h-auto md:before:w-[3px] md:before:rounded-r-full'
+                          : 'text-base-content/65 hover:bg-base-200/80 hover:text-base-content',
                       ].join(' ')
                     }
                   >
-                    <Icon
-                      className="h-5 w-5 shrink-0 md:h-[18px] md:w-[18px]"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate md:hidden">{item.shortLabel}</span>
-                    <span className="hidden truncate md:inline">{item.label}</span>
+                    {({ isActive }) => (
+                      <>
+                        <span
+                          className={[
+                            'flex h-7 w-7 items-center justify-center rounded-lg transition-colors duration-150',
+                            isActive
+                              ? 'bg-primary/12 text-primary'
+                              : 'bg-transparent text-current group-hover:bg-base-300/45',
+                          ].join(' ')}
+                        >
+                          <Icon
+                            className="h-[18px] w-[18px] shrink-0"
+                            strokeWidth={isActive ? 2 : 1.75}
+                            aria-hidden="true"
+                          />
+                        </span>
+                        <span className="truncate md:hidden">{item.shortLabel}</span>
+                        <span className="hidden truncate md:inline">{item.label}</span>
+                      </>
+                    )}
                   </NavLink>
                 </li>
               )
@@ -95,15 +110,15 @@ export default function Layout() {
           </ul>
         </nav>
 
-        <div className="hidden space-y-2.5 border-t border-base-300 px-4 py-4 md:block">
-          <div className="flex items-center gap-2.5 px-1">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-base-200 text-base-content/70">
+        <div className="hidden space-y-3 border-t border-base-300/80 p-4 md:block">
+          <div className="flex items-center gap-2.5 rounded-xl bg-base-200/75 px-3 py-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <User className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{displayName}</p>
+              <p className="truncate text-sm font-semibold text-base-content">{displayName}</p>
               {user?.email && (
-                <p className="truncate text-xs text-base-content/60">{user.email}</p>
+                <p className="truncate text-xs text-base-content/55">{user.email}</p>
               )}
             </div>
           </div>
@@ -112,7 +127,7 @@ export default function Layout() {
             type="button"
             onClick={handleSignOut}
             disabled={signingOut}
-            className="btn btn-ghost btn-sm w-full justify-start gap-2.5 text-base-content/80 hover:bg-base-200 hover:text-base-content"
+            className="btn btn-ghost btn-sm w-full justify-start gap-2.5 rounded-xl text-base-content/75 transition-colors hover:bg-error/10 hover:text-error"
           >
             <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{signingOut ? 'Déconnexion...' : 'Déconnexion'}</span>
@@ -121,16 +136,16 @@ export default function Layout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-base-300 bg-base-100/95 px-4 py-2.5 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-base-300 bg-base-100/95 px-4 py-2.5 backdrop-blur-md md:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
-              <GraduationCap className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-content shadow-xs">
+              <GraduationCap className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold tracking-tight leading-tight">
-                Organisateur Étudiant
+              <p className="truncate text-sm font-bold leading-tight tracking-tight text-base-content">
+                Organisateur
               </p>
-              <p className="truncate text-xs text-base-content/65 leading-tight">{displayName}</p>
+              <p className="truncate text-xs leading-tight text-base-content/60">{displayName}</p>
             </div>
           </div>
 
@@ -139,17 +154,17 @@ export default function Layout() {
             onClick={handleSignOut}
             disabled={signingOut}
             aria-label="Déconnexion"
-            className="btn btn-ghost btn-sm shrink-0 gap-1.5 px-2 text-base-content/80 sm:px-3"
+            className="btn btn-ghost btn-sm shrink-0 gap-1.5 rounded-lg px-2 text-base-content/75 hover:bg-error/10 hover:text-error sm:px-3"
           >
             <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             <span className="hidden text-xs font-medium sm:inline">Déconnexion</span>
           </button>
         </header>
 
-        <main className="flex-1 px-4 pb-24 pt-6 sm:px-6 md:px-8 md:pb-10 md:pt-8">
-          <div className="mx-auto w-full max-w-5xl space-y-4">
+        <main className="flex-1 px-4 pb-24 pt-6 sm:px-6 md:px-10 md:pb-12 md:pt-9">
+          <div className="mx-auto w-full max-w-5xl space-y-5">
             {signOutError && (
-              <div role="alert" className="alert alert-error alert-soft text-sm">
+              <div role="alert" className="alert alert-error alert-soft border border-error/25 text-sm">
                 <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{signOutError}</span>
               </div>

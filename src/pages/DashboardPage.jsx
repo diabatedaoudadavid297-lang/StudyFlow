@@ -110,9 +110,17 @@ export default function DashboardPage() {
   const revisedControleIds = useMemo(() => getRevisedControleIds(revisions), [revisions])
   const tempsReviseParControle = useMemo(() => getTempsReviseParControle(revisions), [revisions])
 
-  const controlesAVenir = useMemo(() => {
-    return separerControles(controles, revisedControleIds, referenceDate).aVenir.slice(0, 5)
+  const controlesAVenirTous = useMemo(() => {
+    return separerControles(controles, revisedControleIds, referenceDate).aVenir
   }, [controles, revisedControleIds, referenceDate])
+
+  const controlesAVenir = useMemo(() => controlesAVenirTous.slice(0, 5), [controlesAVenirTous])
+
+  const nbAlertesUrgentes = useMemo(() => {
+    return controlesAVenirTous.filter((controle) =>
+      isControleAlerte(controle, revisedControleIds, referenceDate)
+    ).length
+  }, [controlesAVenirTous, revisedControleIds, referenceDate])
 
   const revisionsAPlanifier = useMemo(() => {
     return revisions
@@ -131,6 +139,11 @@ export default function DashboardPage() {
 
   const displayName =
     profile?.nom || user?.user_metadata?.nom || user?.email?.split('@')[0] || 'Étudiant'
+
+  const prochainControle = controlesAVenirTous[0] || null
+  const prochainDelai = prochainControle
+    ? getCountdownLabel(getJoursRestants(prochainControle.date_controle, referenceDate))
+    : 'Aucun'
 
   async function handleCompleteRevision(revision) {
     setActionError('')
@@ -152,16 +165,20 @@ export default function DashboardPage() {
   return (
     <section className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-base-content sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-base-content sm:text-3xl">
           Tableau de bord
         </h1>
-        <p className="text-sm text-base-content/70">
-          Bonjour {displayName} — {formatDateFR(todayISO)}.
+        <p className="text-sm text-base-content/65">
+          Bonjour <span className="font-medium text-base-content">{displayName}</span> —{' '}
+          {formatDateFR(todayISO)}.
         </p>
       </header>
 
       {(loadError || actionError) && (
-        <div role="alert" className="alert alert-error alert-soft justify-between text-sm">
+        <div
+          role="alert"
+          className="alert alert-error alert-soft justify-between border border-error/25 text-sm"
+        >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{loadError || actionError}</span>
@@ -184,25 +201,84 @@ export default function DashboardPage() {
       )}
 
       {loading ? (
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body flex-row items-center justify-center gap-3 py-16 text-sm text-base-content/70">
-            <span className="loading loading-spinner loading-md text-primary" aria-hidden="true" />
-            <span>Chargement du tableau de bord...</span>
-          </div>
+        <div className="surface-card flex flex-row items-center justify-center gap-3 py-16 text-sm text-base-content/65">
+          <span className="loading loading-spinner loading-md text-primary" aria-hidden="true" />
+          <span>Chargement du tableau de bord...</span>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="surface-card p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-base-content/60">Cours du jour</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <CalendarDays className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-2.5 text-2xl font-bold tracking-tight tabular-nums text-base-content">
+                {coursDuJour.length}
+              </p>
+            </div>
+
+            <div className="surface-card p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-base-content/60">Révisions à faire</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-info/10 text-info">
+                  <ListChecks className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-2.5 text-2xl font-bold tracking-tight tabular-nums text-base-content">
+                {revisionsAPlanifier.length}
+              </p>
+            </div>
+
+            <div className="surface-card p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-base-content/60">Alertes urgentes</span>
+                <span
+                  className={[
+                    'flex h-8 w-8 items-center justify-center rounded-lg',
+                    nbAlertesUrgentes > 0
+                      ? 'bg-error/10 text-error'
+                      : 'bg-success/10 text-success',
+                  ].join(' ')}
+                >
+                  {nbAlertesUrgentes > 0 ? (
+                    <AlertTriangle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                </span>
+              </div>
+              <p className="mt-2.5 text-2xl font-bold tracking-tight tabular-nums text-base-content">
+                {nbAlertesUrgentes}
+              </p>
+            </div>
+
+            <div className="surface-card p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-base-content/60">Prochain contrôle</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-warning/12 text-warning">
+                  <ClipboardCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-2.5 truncate text-lg font-bold tracking-tight text-base-content sm:text-xl">
+                {prochainDelai}
+              </p>
+            </div>
+          </div>
+
           {citationDuJour && (
-            <figure className="card border border-base-300 bg-base-100 shadow-xs">
-              <div className="card-body flex-row items-start gap-3.5 p-5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <figure className="surface-card border-l-4 border-l-primary p-5">
+              <div className="flex items-start gap-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Quote className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <div className="min-w-0 space-y-1">
                   <blockquote className="text-sm font-medium leading-relaxed text-base-content sm:text-base">
                     {citationDuJour.texte}
                   </blockquote>
-                  <figcaption className="text-xs text-base-content/60">
+                  <figcaption className="text-xs font-medium text-base-content/55">
                     {citationDuJour.auteur || 'Anonyme'}
                   </figcaption>
                 </div>
@@ -211,259 +287,266 @@ export default function DashboardPage() {
           )}
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <div className="card border border-base-300 bg-base-100 shadow-xs">
-              <div className="card-body gap-4 p-5">
-                <div className="flex items-center justify-between gap-2 border-b border-base-200 pb-3">
-                  <div className="flex items-center gap-2">
-                    <CalendarDays
-                      className="h-4 w-4 text-primary"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <h2 className="text-base font-semibold tracking-tight">Cours du jour</h2>
-                  </div>
-                  <Link
-                    to="/emploi-du-temps"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                  >
-                    <span>Voir tout</span>
-                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  </Link>
-                </div>
-
-                {coursDuJour.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-base-content/65">
-                    Aucun cours prévu aujourd'hui.
-                  </p>
-                ) : (
-                  <ul className="divide-y divide-base-200">
-                    {coursDuJour.map((cours) => {
-                      const matiere = cours.matieres || matieresById.get(String(cours.matiere_id))
-                      return (
-                        <li key={cours.id} className="flex items-center gap-3 py-3 first:pt-1 last:pb-1">
-                          <span
-                            className="h-9 w-1 shrink-0 rounded-full"
-                            style={{ backgroundColor: matiere?.couleur || '#5E81AC' }}
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0 flex-1 space-y-0.5">
-                            <p className="truncate text-sm font-semibold text-base-content">
-                              {matiere?.nom || 'Matière'}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-base-content/70">
-                              <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                                <Clock className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                                {formatHeure(cours.heure_debut)} - {formatHeure(cours.heure_fin)}
-                              </span>
-                              {cours.salle && (
-                                <span className="inline-flex items-center gap-1">
-                                  <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                                  <span className="truncate">{cours.salle}</span>
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </div>
-            </div>
-
-            <div className="card border border-base-300 bg-base-100 shadow-xs">
-              <div className="card-body gap-4 p-5">
-                <div className="flex items-center justify-between gap-2 border-b border-base-200 pb-3">
-                  <div className="flex items-center gap-2">
-                    <ListChecks
-                      className="h-4 w-4 text-primary"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <h2 className="text-base font-semibold tracking-tight">
-                      Révisions à faire
-                    </h2>
-                  </div>
-                  <Link
-                    to="/revisions"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                  >
-                    <span>Voir tout</span>
-                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  </Link>
-                </div>
-
-                {revisionsAPlanifier.length === 0 ? (
-                  <div className="flex flex-col items-center gap-1.5 py-6 text-center text-sm text-base-content/65">
-                    <CheckCircle2 className="h-5 w-5 text-success" strokeWidth={1.75} aria-hidden="true" />
-                    <p>Aucune révision prévue ou en retard.</p>
-                  </div>
-                ) : (
-                  <ul className="divide-y divide-base-200">
-                    {revisionsAPlanifier.map((revision) => {
-                      const matiere =
-                        revision.matieres || matieresById.get(String(revision.matiere_id))
-                      const nomMatiere = matiere?.nom || 'Matière'
-                      const isLate = revision.date_revision < todayISO
-                      const prioriteInfo = getPrioriteInfo(revision.priorite)
-                      const duree = getDureeMinutes(revision.heure_debut, revision.heure_fin)
-                      const isToggling = togglingId === revision.id
-
-                      return (
-                        <li
-                          key={revision.id}
-                          className="flex items-start gap-2.5 py-3 first:pt-1 last:pb-1"
-                        >
-                          <button
-                            type="button"
-                            disabled={isToggling}
-                            onClick={() => handleCompleteRevision(revision)}
-                            aria-label={`Marquer la révision de ${nomMatiere} comme terminée`}
-                            className="btn btn-ghost btn-xs btn-circle mt-0.5 shrink-0 text-base-content/50 hover:text-success"
-                          >
-                            {isToggling ? (
-                              <span className="loading loading-spinner loading-xs" aria-hidden="true" />
-                            ) : (
-                              <Circle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                            )}
-                          </button>
-
-                          <div className="min-w-0 flex-1 space-y-1">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span
-                                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                                style={{ backgroundColor: matiere?.couleur || '#5E81AC' }}
-                                aria-hidden="true"
-                              />
-                              <p className="truncate text-sm font-semibold text-base-content">
-                                {nomMatiere}
-                              </p>
-                              {isLate ? (
-                                <span className="badge badge-error badge-xs font-medium">
-                                  En retard
-                                </span>
-                              ) : (
-                                <span className={`badge badge-xs font-medium ${prioriteInfo.badgeClass}`}>
-                                  {prioriteInfo.label}
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-base-content/70">
-                              <span className="font-mono tabular-nums">
-                                {formatHeure(revision.heure_debut)} - {formatHeure(revision.heure_fin)}
-                                {duree > 0 ? ` (${formatDuree(duree)})` : ''}
-                              </span>
-                              {isLate && <span>{formatDateFR(revision.date_revision)}</span>}
-                              {revision.controles?.titre && (
-                                <span className="truncate font-medium text-base-content/80">
-                                  {revision.controles.titre}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="card border border-base-300 bg-base-100 shadow-xs">
-            <div className="card-body gap-4 p-5">
-              <div className="flex items-center justify-between gap-2 border-b border-base-200 pb-3">
-                <div className="flex items-center gap-2">
-                  <ClipboardCheck
-                    className="h-4 w-4 text-primary"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <h2 className="text-base font-semibold tracking-tight">
-                    Prochains contrôles
+            <div className="surface-card p-5">
+              <div className="mb-4 flex items-center justify-between gap-2 border-b border-base-300/75 pb-3.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <CalendarDays className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <h2 className="text-base font-bold tracking-tight text-base-content">
+                    Cours du jour
                   </h2>
                 </div>
                 <Link
-                  to="/controles"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                  to="/emploi-du-temps"
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/8"
                 >
                   <span>Voir tout</span>
                   <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               </div>
 
-              {controlesAVenir.length === 0 ? (
-                <p className="py-6 text-center text-sm text-base-content/65">
-                  Aucun contrôle à venir pour le moment.
-                </p>
+              {coursDuJour.length === 0 ? (
+                <div className="flex flex-col items-center gap-2 py-8 text-center">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-base-200 text-base-content/45">
+                    <CalendarDays className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <p className="text-sm text-base-content/60">Aucun cours prévu aujourd'hui.</p>
+                </div>
               ) : (
-                <ul className="divide-y divide-base-200">
-                  {controlesAVenir.map((controle) => {
-                    const matiere =
-                      controle.matieres || matieresById.get(String(controle.matiere_id))
-                    const jours = getJoursRestants(controle.date_controle, referenceDate)
-                    const countdown = getCountdownLabel(jours)
-                    const alerte = isControleAlerte(controle, revisedControleIds, referenceDate)
-                    const badgeClass = getControleBadgeClass(
-                      controle,
-                      revisedControleIds,
-                      referenceDate
-                    )
-                    const minutesRevisees = tempsReviseParControle.get(String(controle.id)) || 0
-
+                <ul className="divide-y divide-base-300/60">
+                  {coursDuJour.map((cours) => {
+                    const matiere = cours.matieres || matieresById.get(String(cours.matiere_id))
                     return (
                       <li
-                        key={controle.id}
-                        className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-1 last:pb-1"
+                        key={cours.id}
+                        className="flex items-center gap-3 rounded-lg px-1 py-3 transition-colors first:pt-1 last:pb-1 hover:bg-base-200/50"
                       >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span
-                            className="h-9 w-1 shrink-0 rounded-full"
-                            style={{ backgroundColor: matiere?.couleur || '#5E81AC' }}
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0 space-y-0.5">
-                            <p className="truncate text-sm font-semibold text-base-content">
-                              {controle.titre}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-base-content/70">
-                              <span className="font-medium text-base-content/85">
-                                {matiere?.nom || 'Matière'}
+                        <span
+                          className="h-9 w-1 shrink-0 rounded-full"
+                          style={{ backgroundColor: matiere?.couleur || '#4F46E5' }}
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="truncate text-sm font-semibold text-base-content">
+                            {matiere?.nom || 'Matière'}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/65">
+                            <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                              <Clock className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                              {formatHeure(cours.heure_debut)} - {formatHeure(cours.heure_fin)}
+                            </span>
+                            {cours.salle && (
+                              <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-1.5 py-0.5 text-[11px] font-medium text-base-content/75">
+                                <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <span className="truncate">{cours.salle}</span>
                               </span>
-                              <span>{formatDateFR(controle.date_controle)}</span>
-                              <span className="font-mono tabular-nums">
-                                Coeff. {formatCoefficient(controle.coefficient)}
-                              </span>
-                              {minutesRevisees > 0 && (
-                                <span className="inline-flex items-center gap-1 font-medium text-success">
-                                  <CheckCircle2
-                                    className="h-3 w-3 shrink-0"
-                                    strokeWidth={2}
-                                    aria-hidden="true"
-                                  />
-                                  Révisé : {formatDuree(minutesRevisees)}
-                                </span>
-                              )}
-                            </div>
+                            )}
                           </div>
                         </div>
-
-                        <span className={`badge badge-sm gap-1 font-medium ${badgeClass}`}>
-                          {alerte && (
-                            <AlertTriangle
-                              className="h-3 w-3 shrink-0"
-                              strokeWidth={2}
-                              aria-hidden="true"
-                            />
-                          )}
-                          {countdown}
-                        </span>
                       </li>
                     )
                   })}
                 </ul>
               )}
             </div>
+
+            <div className="surface-card p-5">
+              <div className="mb-4 flex items-center justify-between gap-2 border-b border-base-300/75 pb-3.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-info/10 text-info">
+                    <ListChecks className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <h2 className="text-base font-bold tracking-tight text-base-content">
+                    Révisions à faire
+                  </h2>
+                </div>
+                <Link
+                  to="/revisions"
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/8"
+                >
+                  <span>Voir tout</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+              </div>
+
+              {revisionsAPlanifier.length === 0 ? (
+                <div className="flex flex-col items-center gap-2 py-8 text-center">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-success/10 text-success">
+                    <CheckCircle2 className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <p className="text-sm text-base-content/60">
+                    Aucune révision prévue ou en retard.
+                  </p>
+                </div>
+              ) : (
+                <ul className="divide-y divide-base-300/60">
+                  {revisionsAPlanifier.map((revision) => {
+                    const matiere =
+                      revision.matieres || matieresById.get(String(revision.matiere_id))
+                    const nomMatiere = matiere?.nom || 'Matière'
+                    const isLate = revision.date_revision < todayISO
+                    const prioriteInfo = getPrioriteInfo(revision.priorite)
+                    const duree = getDureeMinutes(revision.heure_debut, revision.heure_fin)
+                    const isToggling = togglingId === revision.id
+
+                    return (
+                      <li
+                        key={revision.id}
+                        className="flex items-start gap-2.5 rounded-lg px-1 py-3 transition-colors first:pt-1 last:pb-1 hover:bg-base-200/50"
+                      >
+                        <button
+                          type="button"
+                          disabled={isToggling}
+                          onClick={() => handleCompleteRevision(revision)}
+                          aria-label={`Marquer la révision de ${nomMatiere} comme terminée`}
+                          className="btn btn-ghost btn-xs btn-circle mt-0.5 shrink-0 text-base-content/45 hover:bg-success/10 hover:text-success"
+                        >
+                          {isToggling ? (
+                            <span className="loading loading-spinner loading-xs" aria-hidden="true" />
+                          ) : (
+                            <Circle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                          )}
+                        </button>
+
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className="h-2.5 w-2.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: matiere?.couleur || '#4F46E5' }}
+                              aria-hidden="true"
+                            />
+                            <p className="truncate text-sm font-semibold text-base-content">
+                              {nomMatiere}
+                            </p>
+                            {isLate ? (
+                              <span className="badge badge-error badge-soft badge-xs font-semibold">
+                                En retard
+                              </span>
+                            ) : (
+                              <span
+                                className={`badge badge-soft badge-xs font-semibold ${prioriteInfo.badgeClass}`}
+                              >
+                                {prioriteInfo.label}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-base-content/65">
+                            <span className="font-mono tabular-nums">
+                              {formatHeure(revision.heure_debut)} - {formatHeure(revision.heure_fin)}
+                              {duree > 0 ? ` (${formatDuree(duree)})` : ''}
+                            </span>
+                            {isLate && <span>{formatDateFR(revision.date_revision)}</span>}
+                            {revision.controles?.titre && (
+                              <span className="truncate font-medium text-base-content/80">
+                                {revision.controles.titre}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <div className="surface-card p-5">
+            <div className="mb-4 flex items-center justify-between gap-2 border-b border-base-300/75 pb-3.5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-warning/12 text-warning">
+                  <ClipboardCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <h2 className="text-base font-bold tracking-tight text-base-content">
+                  Prochains contrôles
+                </h2>
+              </div>
+              <Link
+                to="/controles"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/8"
+              >
+                <span>Voir tout</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+            </div>
+
+            {controlesAVenir.length === 0 ? (
+              <div className="flex flex-col items-center gap-2 py-8 text-center">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-base-200 text-base-content/45">
+                  <ClipboardCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <p className="text-sm text-base-content/60">
+                  Aucun contrôle à venir pour le moment.
+                </p>
+              </div>
+            ) : (
+              <ul className="divide-y divide-base-300/60">
+                {controlesAVenir.map((controle) => {
+                  const matiere =
+                    controle.matieres || matieresById.get(String(controle.matiere_id))
+                  const jours = getJoursRestants(controle.date_controle, referenceDate)
+                  const countdown = getCountdownLabel(jours)
+                  const alerte = isControleAlerte(controle, revisedControleIds, referenceDate)
+                  const badgeClass = getControleBadgeClass(
+                    controle,
+                    revisedControleIds,
+                    referenceDate
+                  )
+                  const minutesRevisees = tempsReviseParControle.get(String(controle.id)) || 0
+
+                  return (
+                    <li
+                      key={controle.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg px-1 py-3 transition-colors first:pt-1 last:pb-1 hover:bg-base-200/50"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className="h-9 w-1 shrink-0 rounded-full"
+                          style={{ backgroundColor: matiere?.couleur || '#4F46E5' }}
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="truncate text-sm font-semibold text-base-content">
+                            {controle.titre}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-base-content/65">
+                            <span className="font-medium text-base-content/85">
+                              {matiere?.nom || 'Matière'}
+                            </span>
+                            <span>{formatDateFR(controle.date_controle)}</span>
+                            <span className="font-mono tabular-nums">
+                              Coeff. {formatCoefficient(controle.coefficient)}
+                            </span>
+                            {minutesRevisees > 0 && (
+                              <span className="inline-flex items-center gap-1 font-semibold text-success">
+                                <CheckCircle2
+                                  className="h-3 w-3 shrink-0"
+                                  strokeWidth={2}
+                                  aria-hidden="true"
+                                />
+                                Révisé : {formatDuree(minutesRevisees)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <span className={`badge badge-sm gap-1 font-semibold ${badgeClass}`}>
+                        {alerte && (
+                          <AlertTriangle
+                            className="h-3 w-3 shrink-0"
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                        )}
+                        {countdown}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
           </div>
         </div>
       )}

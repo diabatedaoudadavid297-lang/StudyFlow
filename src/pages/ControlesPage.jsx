@@ -45,7 +45,7 @@ function getBadgeClasses(controle, revisedIds, referenceDate) {
   if (jours === null) return 'badge-ghost'
   if (jours < 0) return 'badge-ghost opacity-75'
   if (isControleAlerte(controle, revisedIds, referenceDate)) return 'badge-error'
-  if (jours <= 7) return 'badge-warning'
+  if (jours <= 7) return 'badge-warning badge-soft'
   return 'badge-ghost'
 }
 
@@ -242,7 +242,7 @@ export default function ControlesPage() {
   function renderControleItem(controle, isPast = false) {
     const matiereInfo = getMatiereInfo(controle)
     const nomMatiere = matiereInfo?.nom || 'Matière'
-    const couleurMatiere = matiereInfo?.couleur || '#5E81AC'
+    const couleurMatiere = matiereInfo?.couleur || '#4F46E5'
     const jours = getJoursRestants(controle.date_controle, referenceDate)
     const countdown = getCountdownLabel(jours)
     const alerte = !isPast && isControleAlerte(controle, revisedControleIds, referenceDate)
@@ -253,44 +253,47 @@ export default function ControlesPage() {
       <li
         key={controle.id}
         className={[
-          'card border bg-base-100 shadow-xs transition-shadow hover:shadow-sm',
-          alerte ? 'border-error/45' : 'border-base-300',
-          isPast ? 'opacity-80' : '',
+          'surface-card surface-card-hover p-4',
+          alerte ? 'border-l-4 border-l-error border-error/40' : '',
+          isPast ? 'opacity-75' : '',
         ].join(' ')}
       >
-        <div className="card-body flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
             <span
-              className="mt-1 h-10 w-1 shrink-0 rounded-full sm:mt-0"
-              style={{ backgroundColor: couleurMatiere }}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-base-content/10"
+              style={{ backgroundColor: `${couleurMatiere}1a`, color: couleurMatiere }}
               aria-hidden="true"
-            />
+            >
+              <ClipboardCheck className="h-5 w-5" strokeWidth={1.75} />
+            </span>
+
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="truncate text-sm font-semibold text-base-content sm:text-base">
                   {controle.titre}
                 </p>
-                <span className={`badge badge-sm gap-1 font-medium ${badgeClass}`}>
+                <span className={`badge badge-sm gap-1 font-semibold ${badgeClass}`}>
                   {alerte && (
                     <AlertTriangle className="h-3 w-3 shrink-0" strokeWidth={2} aria-hidden="true" />
                   )}
                   {countdown}
                 </span>
                 {minutesRevisees > 0 && (
-                  <span className="badge badge-success badge-soft badge-sm gap-1 font-medium">
+                  <span className="badge badge-success badge-soft badge-sm gap-1 font-semibold">
                     <CheckCircle2 className="h-3 w-3 shrink-0" strokeWidth={2} aria-hidden="true" />
                     Révisé : {formatDuree(minutesRevisees)}
                   </span>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/70">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/65">
                 <span className="font-medium text-base-content/85">{nomMatiere}</span>
                 <span className="inline-flex items-center gap-1">
                   <Calendar className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   {formatDateFR(controle.date_controle)}
                 </span>
-                <span className="font-mono tabular-nums">
+                <span className="rounded-md bg-base-200 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-base-content/75">
                   Coeff. {formatCoefficient(controle.coefficient)}
                 </span>
               </div>
@@ -302,7 +305,7 @@ export default function ControlesPage() {
               type="button"
               onClick={() => openEditForm(controle)}
               aria-label={`Modifier le contrôle ${controle.titre}`}
-              className="btn btn-ghost btn-sm btn-square text-base-content/70 hover:text-base-content"
+              className="btn btn-ghost btn-sm btn-square rounded-lg text-base-content/60 hover:bg-base-200 hover:text-base-content"
             >
               <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -310,7 +313,7 @@ export default function ControlesPage() {
               type="button"
               onClick={() => openDeleteConfirm(controle)}
               aria-label={`Supprimer le contrôle ${controle.titre}`}
-              className="btn btn-ghost btn-sm btn-square text-base-content/70 hover:text-error"
+              className="btn btn-ghost btn-sm btn-square rounded-lg text-base-content/60 hover:bg-error/10 hover:text-error"
             >
               <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -324,10 +327,10 @@ export default function ControlesPage() {
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-base-content sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-base-content sm:text-3xl">
             Contrôles
           </h1>
-          <p className="text-sm text-base-content/70">
+          <p className="text-sm text-base-content/65">
             Suivez vos examens à venir, leur temps révisé et les échéances prioritaires.
           </p>
         </div>
@@ -341,7 +344,10 @@ export default function ControlesPage() {
       </header>
 
       {loadError && (
-        <div role="alert" className="alert alert-error alert-soft justify-between text-sm">
+        <div
+          role="alert"
+          className="alert alert-error alert-soft justify-between border border-error/25 text-sm"
+        >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{loadError}</span>
@@ -353,38 +359,36 @@ export default function ControlesPage() {
       )}
 
       {loading ? (
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body flex-row items-center justify-center gap-3 py-16 text-sm text-base-content/70">
-            <span className="loading loading-spinner loading-md text-primary" aria-hidden="true" />
-            <span>Chargement des contrôles...</span>
-          </div>
+        <div className="surface-card flex flex-row items-center justify-center gap-3 py-16 text-sm text-base-content/65">
+          <span className="loading loading-spinner loading-md text-primary" aria-hidden="true" />
+          <span>Chargement des contrôles...</span>
         </div>
       ) : matieres.length === 0 && !loadError ? (
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body items-center px-6 py-12 text-center sm:py-16">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-base-200 text-primary">
+        <div className="surface-card">
+          <div className="flex flex-col items-center px-6 py-14 text-center sm:py-16">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <BookOpen className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-medium">Créez d'abord une matière</p>
-            <p className="max-w-md text-sm leading-relaxed text-base-content/70">
+            <p className="text-base font-bold text-base-content">Créez d'abord une matière</p>
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-base-content/65">
               Vous devez enregistrer au moins une matière avant de pouvoir planifier un contrôle.
             </p>
-            <Link to="/matieres" className="btn btn-primary btn-sm mt-4">
+            <Link to="/matieres" className="btn btn-primary btn-sm mt-5">
               <span>Aller aux matières</span>
             </Link>
           </div>
         </div>
       ) : controles.length === 0 && !loadError ? (
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body items-center px-6 py-12 text-center sm:py-16">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-base-200 text-primary">
+        <div className="surface-card">
+          <div className="flex flex-col items-center px-6 py-14 text-center sm:py-16">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <ClipboardCheck className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-medium">Aucun contrôle planifié</p>
-            <p className="max-w-md text-sm leading-relaxed text-base-content/70">
+            <p className="text-base font-bold text-base-content">Aucun contrôle planifié</p>
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-base-content/65">
               Ajoutez vos examens à venir pour suivre leur compte à rebours et leur priorité.
             </p>
-            <button type="button" onClick={openCreateForm} className="btn btn-primary btn-sm mt-4">
+            <button type="button" onClick={openCreateForm} className="btn btn-primary btn-sm mt-5">
               <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               <span>Ajouter un contrôle</span>
             </button>
@@ -395,30 +399,29 @@ export default function ControlesPage() {
           {aVenir.length > 0 ? (
             <ul className="space-y-3">{aVenir.map((controle) => renderControleItem(controle))}</ul>
           ) : (
-            <div className="card border border-base-300 bg-base-100 shadow-xs">
-              <div className="card-body items-center px-6 py-10 text-center">
-                <p className="text-sm text-base-content/70">
-                  Aucun contrôle à venir pour le moment.
-                </p>
-              </div>
+            <div className="surface-card px-6 py-10 text-center">
+              <p className="text-sm text-base-content/65">Aucun contrôle à venir pour le moment.</p>
             </div>
           )}
 
           {passes.length > 0 && (
-            <div className="space-y-3 border-t border-base-300 pt-4">
+            <div className="space-y-3 border-t border-base-300/80 pt-5">
               <button
                 type="button"
                 aria-expanded={showPast}
                 aria-controls={pastSectionId}
                 onClick={() => setShowPast((prev) => !prev)}
-                className="btn btn-ghost btn-sm gap-2 px-2 text-base-content/75 hover:text-base-content"
+                className="btn btn-ghost btn-sm gap-2 rounded-lg px-2.5 text-base-content/70 hover:bg-base-300/40 hover:text-base-content"
               >
                 {showPast ? (
                   <ChevronUp className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
                   <ChevronDown className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 )}
-                <span>Contrôles passés ({passes.length})</span>
+                <span>Contrôles passés</span>
+                <span className="badge badge-ghost badge-xs font-mono tabular-nums">
+                  {passes.length}
+                </span>
               </button>
 
               {showPast && (
@@ -440,9 +443,9 @@ export default function ControlesPage() {
           if (saving) event.preventDefault()
         }}
       >
-        <div className="modal-box max-w-md border border-base-300 bg-base-100 p-6">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <h1 id={formTitleId} className="text-lg font-semibold tracking-tight">
+        <div className="modal-box max-w-md rounded-2xl border border-base-300 bg-base-100 p-6 shadow-xl">
+          <div className="mb-5 flex items-center justify-between gap-2">
+            <h1 id={formTitleId} className="text-lg font-bold tracking-tight text-base-content">
               {editingControle ? 'Modifier le contrôle' : 'Nouveau contrôle'}
             </h1>
             <button
@@ -450,14 +453,17 @@ export default function ControlesPage() {
               onClick={closeForm}
               disabled={saving}
               aria-label="Fermer"
-              className="btn btn-ghost btn-sm btn-square text-base-content/60"
+              className="btn btn-ghost btn-sm btn-square text-base-content/55 hover:text-base-content"
             >
               <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
 
           {formError && (
-            <div role="alert" className="alert alert-error alert-soft mb-4 text-sm">
+            <div
+              role="alert"
+              className="alert alert-error alert-soft mb-4 border border-error/25 text-sm"
+            >
               <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{formError}</span>
             </div>
@@ -475,7 +481,7 @@ export default function ControlesPage() {
                 required
                 value={matiereId}
                 onChange={(event) => setMatiereId(event.target.value)}
-                className="select select-bordered w-full"
+                className="select select-bordered w-full bg-base-100"
               >
                 {matieres.map((matiere) => (
                   <option key={matiere.id} value={String(matiere.id)}>
@@ -497,7 +503,7 @@ export default function ControlesPage() {
                 value={titre}
                 onChange={(event) => setTitre(event.target.value)}
                 placeholder="Ex. Partiel d'algèbre"
-                className="input input-bordered w-full"
+                className="input input-bordered w-full bg-base-100"
               />
             </div>
 
@@ -513,7 +519,7 @@ export default function ControlesPage() {
                   required
                   value={dateControle}
                   onChange={(event) => setDateControle(event.target.value)}
-                  className="input input-bordered w-full"
+                  className="input input-bordered w-full bg-base-100"
                 />
               </div>
 
@@ -531,12 +537,12 @@ export default function ControlesPage() {
                   required
                   value={coefficient}
                   onChange={(event) => setCoefficient(event.target.value)}
-                  className="input input-bordered w-full"
+                  className="input input-bordered w-full bg-base-100"
                 />
               </div>
             </div>
 
-            <div className="modal-action mt-6">
+            <div className="modal-action mt-6 gap-2">
               <button type="button" onClick={closeForm} disabled={saving} className="btn btn-ghost">
                 Annuler
               </button>

@@ -314,10 +314,10 @@ export default function RevisionsPage() {
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-base-content sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-base-content sm:text-3xl">
             Révisions
           </h1>
-          <p className="text-sm text-base-content/70">
+          <p className="text-sm text-base-content/65">
             Planifiez vos créneaux de révision sans conflit avec votre emploi du temps.
           </p>
         </div>
@@ -331,7 +331,10 @@ export default function RevisionsPage() {
       </header>
 
       {(loadError || actionError) && (
-        <div role="alert" className="alert alert-error alert-soft justify-between text-sm">
+        <div
+          role="alert"
+          className="alert alert-error alert-soft justify-between border border-error/25 text-sm"
+        >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{loadError || actionError}</span>
@@ -354,39 +357,39 @@ export default function RevisionsPage() {
       )}
 
       {loading ? (
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body flex-row items-center justify-center gap-3 py-16 text-sm text-base-content/70">
-            <span className="loading loading-spinner loading-md text-primary" aria-hidden="true" />
-            <span>Chargement des révisions...</span>
-          </div>
+        <div className="surface-card flex flex-row items-center justify-center gap-3 py-16 text-sm text-base-content/65">
+          <span className="loading loading-spinner loading-md text-primary" aria-hidden="true" />
+          <span>Chargement des révisions...</span>
         </div>
       ) : matieres.length === 0 && !loadError ? (
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body items-center px-6 py-12 text-center sm:py-16">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-base-200 text-primary">
+        <div className="surface-card">
+          <div className="flex flex-col items-center px-6 py-14 text-center sm:py-16">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <BookOpen className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-medium">Créez d'abord une matière</p>
-            <p className="max-w-md text-sm leading-relaxed text-base-content/70">
+            <p className="text-base font-bold text-base-content">Créez d'abord une matière</p>
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-base-content/65">
               Vous devez enregistrer au moins une matière avant de pouvoir planifier une session de
               révision.
             </p>
-            <Link to="/matieres" className="btn btn-primary btn-sm mt-4">
+            <Link to="/matieres" className="btn btn-primary btn-sm mt-5">
               <span>Aller aux matières</span>
             </Link>
           </div>
         </div>
       ) : revisions.length === 0 && !loadError ? (
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body items-center px-6 py-12 text-center sm:py-16">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-base-200 text-primary">
+        <div className="surface-card">
+          <div className="flex flex-col items-center px-6 py-14 text-center sm:py-16">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <ListChecks className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-medium">Aucune session de révision planifiée</p>
-            <p className="max-w-md text-sm leading-relaxed text-base-content/70">
+            <p className="text-base font-bold text-base-content">
+              Aucune session de révision planifiée
+            </p>
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-base-content/65">
               Ajoutez un créneau de révision et associez-le éventuellement à un contrôle à venir.
             </p>
-            <button type="button" onClick={openCreateForm} className="btn btn-primary btn-sm mt-4">
+            <button type="button" onClick={openCreateForm} className="btn btn-primary btn-sm mt-5">
               <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               <span>Ajouter une révision</span>
             </button>
@@ -394,7 +397,11 @@ export default function RevisionsPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer par statut">
+          <div
+            className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-base-300 bg-base-100 p-1 shadow-xs"
+            role="group"
+            aria-label="Filtrer par statut"
+          >
             {FILTRES_STATUT.map((filtre) => {
               const active = filtreStatut === filtre.value
               return (
@@ -404,8 +411,10 @@ export default function RevisionsPage() {
                   aria-pressed={active}
                   onClick={() => setFiltreStatut(filtre.value)}
                   className={[
-                    'btn btn-sm',
-                    active ? 'btn-primary' : 'btn-ghost border border-base-300 bg-base-100',
+                    'rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                    active
+                      ? 'bg-primary text-primary-content shadow-xs'
+                      : 'text-base-content/65 hover:bg-base-200 hover:text-base-content',
                   ].join(' ')}
                 >
                   {filtre.label}
@@ -415,19 +424,17 @@ export default function RevisionsPage() {
           </div>
 
           {revisionsFiltrees.length === 0 ? (
-            <div className="card border border-base-300 bg-base-100 shadow-xs">
-              <div className="card-body items-center px-6 py-10 text-center">
-                <p className="text-sm text-base-content/70">
-                  Aucune révision ne correspond à ce filtre.
-                </p>
-              </div>
+            <div className="surface-card px-6 py-10 text-center">
+              <p className="text-sm text-base-content/65">
+                Aucune révision ne correspond à ce filtre.
+              </p>
             </div>
           ) : (
             <ul className="space-y-3">
               {revisionsFiltrees.map((revision) => {
                 const matiereInfo = getMatiereInfo(revision)
                 const nomMatiere = matiereInfo?.nom || 'Matière'
-                const couleurMatiere = matiereInfo?.couleur || '#5E81AC'
+                const couleurMatiere = matiereInfo?.couleur || '#4F46E5'
                 const prioriteInfo = getPrioriteInfo(revision.priorite)
                 const isDone = revision.statut === 'termine'
                 const isLate = !isDone && revision.date_revision < todayISO
@@ -438,11 +445,11 @@ export default function RevisionsPage() {
                   <li
                     key={revision.id}
                     className={[
-                      'card border bg-base-100 shadow-xs transition-shadow hover:shadow-sm',
-                      isDone ? 'border-success/35 opacity-85' : 'border-base-300',
+                      'surface-card surface-card-hover p-4',
+                      isDone ? 'border-success/35 opacity-80' : '',
                     ].join(' ')}
                   >
-                    <div className="card-body flex-row items-start justify-between gap-3 p-4 sm:items-center">
+                    <div className="flex flex-row items-start justify-between gap-3 sm:items-center">
                       <div className="flex min-w-0 items-start gap-3">
                         <button
                           type="button"
@@ -456,7 +463,9 @@ export default function RevisionsPage() {
                           aria-pressed={isDone}
                           className={[
                             'btn btn-ghost btn-sm btn-circle mt-0.5 shrink-0',
-                            isDone ? 'text-success' : 'text-base-content/50 hover:text-primary',
+                            isDone
+                              ? 'text-success hover:bg-success/10'
+                              : 'text-base-content/45 hover:bg-primary/10 hover:text-primary',
                           ].join(' ')}
                         >
                           {isToggling ? (
@@ -484,24 +493,24 @@ export default function RevisionsPage() {
                             <p
                               className={[
                                 'truncate text-sm font-semibold sm:text-base',
-                                isDone ? 'line-through text-base-content/65' : 'text-base-content',
+                                isDone ? 'line-through text-base-content/60' : 'text-base-content',
                               ].join(' ')}
                             >
                               {nomMatiere}
                             </p>
                             {isDone ? (
-                              <span className="badge badge-success badge-sm font-medium">
+                              <span className="badge badge-success badge-soft badge-sm font-semibold">
                                 Terminée
                               </span>
                             ) : (
                               <>
                                 <span
-                                  className={`badge badge-sm font-medium ${prioriteInfo.badgeClass}`}
+                                  className={`badge badge-soft badge-sm font-semibold ${prioriteInfo.badgeClass}`}
                                 >
                                   Priorité {prioriteInfo.label.toLowerCase()}
                                 </span>
                                 {isLate && (
-                                  <span className="badge badge-error badge-sm font-medium">
+                                  <span className="badge badge-error badge-sm font-semibold">
                                     En retard
                                   </span>
                                 )}
@@ -509,7 +518,7 @@ export default function RevisionsPage() {
                             )}
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/70">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/65">
                             <span className="inline-flex items-center gap-1">
                               <Calendar
                                 className="h-3.5 w-3.5 shrink-0"
@@ -528,9 +537,9 @@ export default function RevisionsPage() {
                               {duree > 0 ? ` (${formatDuree(duree)})` : ''}
                             </span>
                             {revision.controles?.titre && (
-                              <span className="inline-flex items-center gap-1 font-medium text-base-content/80">
+                              <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-1.5 py-0.5 text-[11px] font-medium text-base-content/80">
                                 <ClipboardCheck
-                                  className="h-3.5 w-3.5 shrink-0"
+                                  className="h-3 w-3 shrink-0"
                                   strokeWidth={1.75}
                                   aria-hidden="true"
                                 />
@@ -546,7 +555,7 @@ export default function RevisionsPage() {
                           type="button"
                           onClick={() => openEditForm(revision)}
                           aria-label={`Modifier la révision de ${nomMatiere}`}
-                          className="btn btn-ghost btn-sm btn-square text-base-content/70 hover:text-base-content"
+                          className="btn btn-ghost btn-sm btn-square rounded-lg text-base-content/60 hover:bg-base-200 hover:text-base-content"
                         >
                           <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                         </button>
@@ -554,7 +563,7 @@ export default function RevisionsPage() {
                           type="button"
                           onClick={() => openDeleteConfirm(revision)}
                           aria-label={`Supprimer la révision de ${nomMatiere}`}
-                          className="btn btn-ghost btn-sm btn-square text-base-content/70 hover:text-error"
+                          className="btn btn-ghost btn-sm btn-square rounded-lg text-base-content/60 hover:bg-error/10 hover:text-error"
                         >
                           <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                         </button>
@@ -577,9 +586,9 @@ export default function RevisionsPage() {
           if (saving) event.preventDefault()
         }}
       >
-        <div className="modal-box max-w-md border border-base-300 bg-base-100 p-6">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <h1 id={formTitleId} className="text-lg font-semibold tracking-tight">
+        <div className="modal-box max-w-md rounded-2xl border border-base-300 bg-base-100 p-6 shadow-xl">
+          <div className="mb-5 flex items-center justify-between gap-2">
+            <h1 id={formTitleId} className="text-lg font-bold tracking-tight text-base-content">
               {editingRevision ? 'Modifier la révision' : 'Nouvelle révision'}
             </h1>
             <button
@@ -587,14 +596,17 @@ export default function RevisionsPage() {
               onClick={closeForm}
               disabled={saving}
               aria-label="Fermer"
-              className="btn btn-ghost btn-sm btn-square text-base-content/60"
+              className="btn btn-ghost btn-sm btn-square text-base-content/55 hover:text-base-content"
             >
               <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
 
           {formError && (
-            <div role="alert" className="alert alert-error alert-soft mb-4 text-sm">
+            <div
+              role="alert"
+              className="alert alert-error alert-soft mb-4 border border-error/25 text-sm"
+            >
               <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{formError}</span>
             </div>
@@ -612,7 +624,7 @@ export default function RevisionsPage() {
                 required
                 value={matiereId}
                 onChange={(event) => handleMatiereChange(event.target.value)}
-                className="select select-bordered w-full"
+                className="select select-bordered w-full bg-base-100"
               >
                 {matieres.map((matiere) => (
                   <option key={matiere.id} value={String(matiere.id)}>
@@ -632,7 +644,7 @@ export default function RevisionsPage() {
                 name="controle_id"
                 value={controleId}
                 onChange={(event) => setControleId(event.target.value)}
-                className="select select-bordered w-full"
+                className="select select-bordered w-full bg-base-100"
               >
                 <option value="">Aucun contrôle associé</option>
                 {controlesByMatiere.map((controle) => (
@@ -642,7 +654,7 @@ export default function RevisionsPage() {
                 ))}
               </select>
               {controlesByMatiere.length === 0 && (
-                <p className="text-xs text-base-content/60">
+                <p className="text-xs text-base-content/55">
                   Aucun contrôle enregistré pour cette matière.
                 </p>
               )}
@@ -659,7 +671,7 @@ export default function RevisionsPage() {
                 required
                 value={dateRevision}
                 onChange={(event) => setDateRevision(event.target.value)}
-                className="input input-bordered w-full"
+                className="input input-bordered w-full bg-base-100"
               />
             </div>
 
@@ -675,7 +687,7 @@ export default function RevisionsPage() {
                   required
                   value={heureDebut}
                   onChange={(event) => setHeureDebut(event.target.value)}
-                  className="input input-bordered w-full"
+                  className="input input-bordered w-full bg-base-100"
                 />
               </div>
 
@@ -690,7 +702,7 @@ export default function RevisionsPage() {
                   required
                   value={heureFin}
                   onChange={(event) => setHeureFin(event.target.value)}
-                  className="input input-bordered w-full"
+                  className="input input-bordered w-full bg-base-100"
                 />
               </div>
             </div>
@@ -705,7 +717,7 @@ export default function RevisionsPage() {
                   name="priorite"
                   value={priorite}
                   onChange={(event) => setPriorite(event.target.value)}
-                  className="select select-bordered w-full"
+                  className="select select-bordered w-full bg-base-100"
                 >
                   {PRIORITES_REVISIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -724,7 +736,7 @@ export default function RevisionsPage() {
                   name="statut"
                   value={statut}
                   onChange={(event) => setStatut(event.target.value)}
-                  className="select select-bordered w-full"
+                  className="select select-bordered w-full bg-base-100"
                 >
                   <option value="prevu">Prévue</option>
                   <option value="termine">Terminée</option>
@@ -732,7 +744,7 @@ export default function RevisionsPage() {
               </div>
             </div>
 
-            <div className="modal-action mt-6">
+            <div className="modal-action mt-6 gap-2">
               <button type="button" onClick={closeForm} disabled={saving} className="btn btn-ghost">
                 Annuler
               </button>

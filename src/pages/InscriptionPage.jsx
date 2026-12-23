@@ -57,32 +57,46 @@ export default function InscriptionPage() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-base-200 px-4 py-10 text-base-content">
+    <main className="auth-backdrop flex min-h-dvh items-center justify-center px-4 py-12 text-base-content">
       <div className="w-full max-w-md space-y-6">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-content shadow-sm">
             <GraduationCap className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
           </span>
-          <h1 className="text-2xl font-semibold tracking-tight">Organisateur Étudiant</h1>
-          <p className="text-sm text-base-content/70">
-            Créez votre compte pour centraliser votre planning et vos révisions.
-          </p>
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold tracking-tight text-base-content">
+              Organisateur Étudiant
+            </h1>
+            <p className="text-sm text-base-content/65">
+              Créez votre compte pour centraliser votre planning et vos révisions.
+            </p>
+          </div>
         </div>
 
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body gap-5 p-6 sm:p-7">
-            <h2 className="text-lg font-semibold tracking-tight">Inscription</h2>
+        <div className="surface-card p-6 sm:p-8">
+          <div className="space-y-5">
+            <div className="space-y-1">
+              <h2 className="text-lg font-bold tracking-tight text-base-content">Inscription</h2>
+              <p className="text-xs text-base-content/60">
+                Démarrez votre espace de travail en moins d'une minute.
+              </p>
+            </div>
 
             {confirmationEmail ? (
               <div className="space-y-4">
-                <div role="status" className="alert alert-info alert-soft items-start text-sm">
-                  <MailCheck className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <div
+                  role="status"
+                  className="alert alert-info alert-soft items-start border border-info/25 text-sm"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-info/15 text-info">
+                    <MailCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
                   <div className="space-y-1">
-                    <p className="font-medium">Confirmation par email requise</p>
-                    <p>
+                    <p className="font-semibold">Confirmation par email requise</p>
+                    <p className="text-base-content/75">
                       Un lien de confirmation a été envoyé à{' '}
-                      <span className="font-medium">{confirmationEmail}</span>. Validez votre
-                      adresse email avant de vous connecter.
+                      <span className="font-semibold text-base-content">{confirmationEmail}</span>.
+                      Validez votre adresse email avant de vous connecter.
                     </p>
                   </div>
                 </div>
@@ -93,7 +107,10 @@ export default function InscriptionPage() {
             ) : (
               <>
                 {errorMessage && (
-                  <div role="alert" className="alert alert-error alert-soft text-sm">
+                  <div
+                    role="alert"
+                    className="alert alert-error alert-soft border border-error/25 text-sm"
+                  >
                     <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span>{errorMessage}</span>
                   </div>
@@ -101,7 +118,10 @@ export default function InscriptionPage() {
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="signup-name" className="block text-sm font-medium">
+                    <label
+                      htmlFor="signup-name"
+                      className="block text-sm font-medium text-base-content"
+                    >
                       Nom complet
                     </label>
                     <input
@@ -114,12 +134,15 @@ export default function InscriptionPage() {
                       value={nom}
                       onChange={(event) => setNom(event.target.value)}
                       placeholder="Prénom Nom"
-                      className="input input-bordered w-full"
+                      className="input input-bordered w-full bg-base-100"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="signup-email" className="block text-sm font-medium">
+                    <label
+                      htmlFor="signup-email"
+                      className="block text-sm font-medium text-base-content"
+                    >
                       Adresse email
                     </label>
                     <input
@@ -133,12 +156,15 @@ export default function InscriptionPage() {
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
                       placeholder="etudiant@exemple.fr"
-                      className="input input-bordered w-full"
+                      className="input input-bordered w-full bg-base-100"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="signup-password" className="block text-sm font-medium">
+                    <label
+                      htmlFor="signup-password"
+                      className="block text-sm font-medium text-base-content"
+                    >
                       Mot de passe
                     </label>
                     <div className="relative">
@@ -154,7 +180,7 @@ export default function InscriptionPage() {
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
                         placeholder="Au moins 6 caractères"
-                        className="input input-bordered w-full pr-11"
+                        className="input input-bordered w-full bg-base-100 pr-11"
                       />
                       <button
                         type="button"
@@ -163,7 +189,7 @@ export default function InscriptionPage() {
                           showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
                         }
                         aria-pressed={showPassword}
-                        className="btn btn-ghost btn-sm btn-square absolute right-1.5 top-1/2 -translate-y-1/2 text-base-content/60 hover:text-base-content"
+                        className="btn btn-ghost btn-sm btn-square absolute right-1.5 top-1/2 -translate-y-1/2 text-base-content/55 hover:text-base-content"
                       >
                         {showPassword ? (
                           <EyeOff className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -172,12 +198,12 @@ export default function InscriptionPage() {
                         )}
                       </button>
                     </div>
-                    <p id="signup-password-hint" className="text-xs text-base-content/60">
+                    <p id="signup-password-hint" className="text-xs text-base-content/55">
                       Minimum 6 caractères.
                     </p>
                   </div>
 
-                  <button type="submit" disabled={submitting} className="btn btn-primary w-full">
+                  <button type="submit" disabled={submitting} className="btn btn-primary mt-2 w-full">
                     {submitting && (
                       <span className="loading loading-spinner loading-xs" aria-hidden="true" />
                     )}
@@ -185,12 +211,15 @@ export default function InscriptionPage() {
                   </button>
                 </form>
 
-                <p className="text-center text-sm text-base-content/70">
+                <div className="border-t border-base-300/75 pt-4 text-center text-sm text-base-content/65">
                   Déjà inscrit ?{' '}
-                  <Link to="/connexion" className="link link-primary font-medium">
+                  <Link
+                    to="/connexion"
+                    className="link link-primary font-semibold no-underline hover:underline"
+                  >
                     Se connecter
                   </Link>
-                </p>
+                </div>
               </>
             )}
           </div>

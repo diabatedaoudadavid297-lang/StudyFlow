@@ -38,24 +38,36 @@ export default function ConnexionPage() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-base-200 px-4 py-10 text-base-content">
+    <main className="auth-backdrop flex min-h-dvh items-center justify-center px-4 py-12 text-base-content">
       <div className="w-full max-w-md space-y-6">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-content shadow-sm">
             <GraduationCap className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
           </span>
-          <h1 className="text-2xl font-semibold tracking-tight">Organisateur Étudiant</h1>
-          <p className="text-sm text-base-content/70">
-            Connectez-vous pour retrouver vos cours, contrôles et révisions.
-          </p>
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold tracking-tight text-base-content">
+              Organisateur Étudiant
+            </h1>
+            <p className="text-sm text-base-content/65">
+              Connectez-vous pour retrouver vos cours, contrôles et révisions.
+            </p>
+          </div>
         </div>
 
-        <div className="card border border-base-300 bg-base-100 shadow-xs">
-          <div className="card-body gap-5 p-6 sm:p-7">
-            <h2 className="text-lg font-semibold tracking-tight">Connexion</h2>
+        <div className="surface-card p-6 sm:p-8">
+          <div className="space-y-5">
+            <div className="space-y-1">
+              <h2 className="text-lg font-bold tracking-tight text-base-content">Connexion</h2>
+              <p className="text-xs text-base-content/60">
+                Accédez à votre espace personnel de planification.
+              </p>
+            </div>
 
             {errorMessage && (
-              <div role="alert" className="alert alert-error alert-soft text-sm">
+              <div
+                role="alert"
+                className="alert alert-error alert-soft border border-error/25 text-sm"
+              >
                 <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{errorMessage}</span>
               </div>
@@ -63,7 +75,7 @@ export default function ConnexionPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <label htmlFor="login-email" className="block text-sm font-medium">
+                <label htmlFor="login-email" className="block text-sm font-medium text-base-content">
                   Adresse email
                 </label>
                 <input
@@ -77,12 +89,15 @@ export default function ConnexionPage() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="etudiant@exemple.fr"
-                  className="input input-bordered w-full"
+                  className="input input-bordered w-full bg-base-100"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="login-password" className="block text-sm font-medium">
+                <label
+                  htmlFor="login-password"
+                  className="block text-sm font-medium text-base-content"
+                >
                   Mot de passe
                 </label>
                 <div className="relative">
@@ -96,14 +111,14 @@ export default function ConnexionPage() {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="Votre mot de passe"
-                    className="input input-bordered w-full pr-11"
+                    className="input input-bordered w-full bg-base-100 pr-11"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                     aria-pressed={showPassword}
-                    className="btn btn-ghost btn-sm btn-square absolute right-1.5 top-1/2 -translate-y-1/2 text-base-content/60 hover:text-base-content"
+                    className="btn btn-ghost btn-sm btn-square absolute right-1.5 top-1/2 -translate-y-1/2 text-base-content/55 hover:text-base-content"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -114,7 +129,7 @@ export default function ConnexionPage() {
                 </div>
               </div>
 
-              <button type="submit" disabled={submitting} className="btn btn-primary w-full">
+              <button type="submit" disabled={submitting} className="btn btn-primary mt-2 w-full">
                 {submitting && (
                   <span className="loading loading-spinner loading-xs" aria-hidden="true" />
                 )}
@@ -122,12 +137,12 @@ export default function ConnexionPage() {
               </button>
             </form>
 
-            <p className="text-center text-sm text-base-content/70">
+            <div className="border-t border-base-300/75 pt-4 text-center text-sm text-base-content/65">
               Pas encore de compte ?{' '}
-              <Link to="/inscription" className="link link-primary font-medium">
+              <Link to="/inscription" className="link link-primary font-semibold no-underline hover:underline">
                 Créer un compte
               </Link>
-            </p>
+            </div>
           </div>
         </div>
       </div>
