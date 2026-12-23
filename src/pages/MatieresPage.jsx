@@ -6,6 +6,7 @@ import { COULEURS_MATIERES, isValidHexColor } from '../lib/horaires'
 import {
   createMatiere,
   deleteMatiere,
+  getCachedMatieres,
   listMatieres,
   updateMatiere,
 } from '../services/matieresService'
@@ -17,8 +18,9 @@ export default function MatieresPage() {
   const formDialogRef = useRef(null)
   const formTitleId = useId()
 
-  const [matieres, setMatieres] = useState([])
-  const [loading, setLoading] = useState(true)
+  const initialMatieres = getCachedMatieres(user?.id)
+  const [matieres, setMatieres] = useState(() => initialMatieres || [])
+  const [loading, setLoading] = useState(() => initialMatieres === null)
   const [loadError, setLoadError] = useState('')
 
   const [formOpen, setFormOpen] = useState(false)
@@ -32,23 +34,39 @@ export default function MatieresPage() {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
 
-  const fetchMatieres = useCallback(async () => {
-    if (!user?.id) return
-    setLoading(true)
-    setLoadError('')
-    try {
-      const data = await listMatieres(user.id)
-      setMatieres(data)
-    } catch (error) {
-      setLoadError(error.message || 'Impossible de charger vos matières.')
-    } finally {
-      setLoading(false)
-    }
-  }, [user?.id])
+  const fetchMatieres = useCallback(
+    async ({ background = false } = {}) => {
+      if (!user?.id) return
+      if (!background) {
+        setLoading(true)
+      }
+      setLoadError('')
+      try {
+        const data = await listMatieres(user.id)
+        setMatieres(data)
+      } catch (error) {
+        if (!background) {
+          setLoadError(error.message || 'Impossible de charger vos matières.')
+        }
+      } finally {
+        if (!background) {
+          setLoading(false)
+        }
+      }
+    },
+    [user?.id]
+  )
 
   useEffect(() => {
-    fetchMatieres()
-  }, [fetchMatieres])
+    const cached = getCachedMatieres(user?.id)
+    if (cached !== null) {
+      setMatieres(cached)
+      setLoading(false)
+      fetchMatieres({ background: true })
+    } else {
+      fetchMatieres({ background: false })
+    }
+  }, [fetchMatieres, user?.id])
 
   useEffect(() => {
     const dialog = formDialogRef.current

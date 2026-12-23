@@ -1,3 +1,4 @@
+import { fetchWithCache, getCacheKey, invalidateCache, readCache } from '../lib/cache'
 import { supabase } from '../lib/supabase'
 
 function translateControleError(error, fallback) {
@@ -21,19 +22,31 @@ function translateControleError(error, fallback) {
 }
 
 const CONTROLE_SELECT =
-  'id, etudiant_id, matiere_id, titre, date_controle, coefficient, matieres ( id, nom, couleur )'
+  'id, matiere_id, titre, date_controle, coefficient, matieres ( id, nom, couleur )'
 
-export async function listControles(etudiantId) {
-  const { data, error } = await supabase
-    .from('controles')
-    .select(CONTROLE_SELECT)
-    .eq('etudiant_id', etudiantId)
-    .order('date_controle', { ascending: true })
+export function getCachedControles(etudiantId) {
+  if (!etudiantId) return null
+  return readCache(getCacheKey('controles', etudiantId))
+}
 
-  if (error) {
-    throw new Error(translateControleError(error, 'Impossible de charger vos contrôles.'))
-  }
-  return data || []
+export async function listControles(etudiantId, options = {}) {
+  const key = getCacheKey('controles', etudiantId)
+  return fetchWithCache(
+    key,
+    async () => {
+      const { data, error } = await supabase
+        .from('controles')
+        .select(CONTROLE_SELECT)
+        .eq('etudiant_id', etudiantId)
+        .order('date_controle', { ascending: true })
+
+      if (error) {
+        throw new Error(translateControleError(error, 'Impossible de charger vos contrôles.'))
+      }
+      return data || []
+    },
+    options
+  )
 }
 
 export async function createControle({
@@ -58,6 +71,7 @@ export async function createControle({
   if (error) {
     throw new Error(translateControleError(error, 'Impossible de créer ce contrôle.'))
   }
+  invalidateCache(getCacheKey('controles', etudiantId))
   return data
 }
 
@@ -85,6 +99,7 @@ export async function updateControle({
   if (error) {
     throw new Error(translateControleError(error, 'Impossible de modifier ce contrôle.'))
   }
+  invalidateCache([getCacheKey('controles', etudiantId), getCacheKey('revisions', etudiantId)])
   return data
 }
 
@@ -98,4 +113,5 @@ export async function deleteControle({ id, etudiantId }) {
   if (error) {
     throw new Error(translateControleError(error, 'Impossible de supprimer ce contrôle.'))
   }
+  invalidateCache([getCacheKey('controles', etudiantId), getCacheKey('revisions', etudiantId)])
 }

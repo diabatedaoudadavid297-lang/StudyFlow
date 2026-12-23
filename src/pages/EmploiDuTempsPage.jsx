@@ -23,10 +23,11 @@ import {
 import {
   createEmploi,
   deleteEmploi,
+  getCachedEmplois,
   listEmplois,
   updateEmploi,
 } from '../services/emploisService'
-import { listMatieres } from '../services/matieresService'
+import { getCachedMatieres, listMatieres } from '../services/matieresService'
 
 function sortCours(list) {
   return [...list].sort((a, b) => {
@@ -41,9 +42,13 @@ export default function EmploiDuTempsPage() {
   const formDialogRef = useRef(null)
   const formTitleId = useId()
 
-  const [matieres, setMatieres] = useState([])
-  const [emplois, setEmplois] = useState([])
-  const [loading, setLoading] = useState(true)
+  const initialMatieres = getCachedMatieres(user?.id)
+  const initialEmplois = getCachedEmplois(user?.id)
+  const hasInitialCache = initialMatieres !== null && initialEmplois !== null
+
+  const [matieres, setMatieres] = useState(() => initialMatieres || [])
+  const [emplois, setEmplois] = useState(() => (initialEmplois ? sortCours(initialEmplois) : []))
+  const [loading, setLoading] = useState(() => !hasInitialCache)
   const [loadError, setLoadError] = useState('')
 
   const [formOpen, setFormOpen] = useState(false)
@@ -60,27 +65,45 @@ export default function EmploiDuTempsPage() {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
 
-  const fetchData = useCallback(async () => {
-    if (!user?.id) return
-    setLoading(true)
-    setLoadError('')
-    try {
-      const [matieresData, emploisData] = await Promise.all([
-        listMatieres(user.id),
-        listEmplois(user.id),
-      ])
-      setMatieres(matieresData)
-      setEmplois(sortCours(emploisData))
-    } catch (error) {
-      setLoadError(error.message || "Impossible de charger l'emploi du temps.")
-    } finally {
-      setLoading(false)
-    }
-  }, [user?.id])
+  const fetchData = useCallback(
+    async ({ background = false } = {}) => {
+      if (!user?.id) return
+      if (!background) {
+        setLoading(true)
+      }
+      setLoadError('')
+      try {
+        const [matieresData, emploisData] = await Promise.all([
+          listMatieres(user.id),
+          listEmplois(user.id),
+        ])
+        setMatieres(matieresData)
+        setEmplois(sortCours(emploisData))
+      } catch (error) {
+        if (!background) {
+          setLoadError(error.message || "Impossible de charger l'emploi du temps.")
+        }
+      } finally {
+        if (!background) {
+          setLoading(false)
+        }
+      }
+    },
+    [user?.id]
+  )
 
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    const cachedMatieres = getCachedMatieres(user?.id)
+    const cachedEmplois = getCachedEmplois(user?.id)
+    if (cachedMatieres !== null && cachedEmplois !== null) {
+      setMatieres(cachedMatieres)
+      setEmplois(sortCours(cachedEmplois))
+      setLoading(false)
+      fetchData({ background: true })
+    } else {
+      fetchData({ background: false })
+    }
+  }, [fetchData, user?.id])
 
   useEffect(() => {
     const dialog = formDialogRef.current

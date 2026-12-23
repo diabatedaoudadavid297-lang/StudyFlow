@@ -34,11 +34,12 @@ import {
 import {
   createControle,
   deleteControle,
+  getCachedControles,
   listControles,
   updateControle,
 } from '../services/controlesService'
-import { listMatieres } from '../services/matieresService'
-import { listRevisions } from '../services/revisionsService'
+import { getCachedMatieres, listMatieres } from '../services/matieresService'
+import { getCachedRevisions, listRevisions } from '../services/revisionsService'
 
 function getBadgeClasses(controle, revisedIds, referenceDate) {
   const jours = getJoursRestants(controle.date_controle, referenceDate)
@@ -55,10 +56,16 @@ export default function ControlesPage() {
   const formTitleId = useId()
   const pastSectionId = useId()
 
-  const [matieres, setMatieres] = useState([])
-  const [controles, setControles] = useState([])
-  const [revisions, setRevisions] = useState([])
-  const [loading, setLoading] = useState(true)
+  const initialMatieres = getCachedMatieres(user?.id)
+  const initialControles = getCachedControles(user?.id)
+  const initialRevisions = getCachedRevisions(user?.id)
+  const hasInitialCache =
+    initialMatieres !== null && initialControles !== null && initialRevisions !== null
+
+  const [matieres, setMatieres] = useState(() => initialMatieres || [])
+  const [controles, setControles] = useState(() => initialControles || [])
+  const [revisions, setRevisions] = useState(() => initialRevisions || [])
+  const [loading, setLoading] = useState(() => !hasInitialCache)
   const [loadError, setLoadError] = useState('')
   const [showPast, setShowPast] = useState(false)
 
@@ -75,29 +82,49 @@ export default function ControlesPage() {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
 
-  const fetchData = useCallback(async () => {
-    if (!user?.id) return
-    setLoading(true)
-    setLoadError('')
-    try {
-      const [matieresData, controlesData, revisionsData] = await Promise.all([
-        listMatieres(user.id),
-        listControles(user.id),
-        listRevisions(user.id),
-      ])
-      setMatieres(matieresData)
-      setControles(controlesData)
-      setRevisions(revisionsData)
-    } catch (error) {
-      setLoadError(error.message || 'Impossible de charger vos contrôles.')
-    } finally {
-      setLoading(false)
-    }
-  }, [user?.id])
+  const fetchData = useCallback(
+    async ({ background = false } = {}) => {
+      if (!user?.id) return
+      if (!background) {
+        setLoading(true)
+      }
+      setLoadError('')
+      try {
+        const [matieresData, controlesData, revisionsData] = await Promise.all([
+          listMatieres(user.id),
+          listControles(user.id),
+          listRevisions(user.id),
+        ])
+        setMatieres(matieresData)
+        setControles(controlesData)
+        setRevisions(revisionsData)
+      } catch (error) {
+        if (!background) {
+          setLoadError(error.message || 'Impossible de charger vos contrôles.')
+        }
+      } finally {
+        if (!background) {
+          setLoading(false)
+        }
+      }
+    },
+    [user?.id]
+  )
 
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    const cachedMatieres = getCachedMatieres(user?.id)
+    const cachedControles = getCachedControles(user?.id)
+    const cachedRevisions = getCachedRevisions(user?.id)
+    if (cachedMatieres !== null && cachedControles !== null && cachedRevisions !== null) {
+      setMatieres(cachedMatieres)
+      setControles(cachedControles)
+      setRevisions(cachedRevisions)
+      setLoading(false)
+      fetchData({ background: true })
+    } else {
+      fetchData({ background: false })
+    }
+  }, [fetchData, user?.id])
 
   useEffect(() => {
     const dialog = formDialogRef.current

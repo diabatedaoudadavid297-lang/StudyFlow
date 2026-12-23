@@ -33,11 +33,19 @@ import {
   getRevisedControleIds,
   getTempsReviseParControle,
 } from '../lib/horaires'
-import { choisirCitationDuJour, listCitations } from '../services/citationsService'
-import { listControles } from '../services/controlesService'
-import { listEmplois } from '../services/emploisService'
-import { listMatieres } from '../services/matieresService'
-import { listRevisions, updateRevisionStatut } from '../services/revisionsService'
+import {
+  choisirCitationDuJour,
+  getCachedCitations,
+  listCitations,
+} from '../services/citationsService'
+import { getCachedControles, listControles } from '../services/controlesService'
+import { getCachedEmplois, listEmplois } from '../services/emploisService'
+import { getCachedMatieres, listMatieres } from '../services/matieresService'
+import {
+  getCachedRevisions,
+  listRevisions,
+  updateRevisionStatut,
+} from '../services/revisionsService'
 
 function getControleBadgeClass(controle, revisedIds, referenceDate) {
   const jours = getJoursRestants(controle.date_controle, referenceDate)
@@ -50,44 +58,86 @@ function getControleBadgeClass(controle, revisedIds, referenceDate) {
 export default function DashboardPage() {
   const { user, profile } = useAuth()
 
-  const [matieres, setMatieres] = useState([])
-  const [emplois, setEmplois] = useState([])
-  const [controles, setControles] = useState([])
-  const [revisions, setRevisions] = useState([])
-  const [citations, setCitations] = useState([])
-  const [loading, setLoading] = useState(true)
+  const initialMatieres = getCachedMatieres(user?.id)
+  const initialEmplois = getCachedEmplois(user?.id)
+  const initialControles = getCachedControles(user?.id)
+  const initialRevisions = getCachedRevisions(user?.id)
+  const initialCitations = getCachedCitations()
+  const hasInitialCache =
+    initialMatieres !== null &&
+    initialEmplois !== null &&
+    initialControles !== null &&
+    initialRevisions !== null
+
+  const [matieres, setMatieres] = useState(() => initialMatieres || [])
+  const [emplois, setEmplois] = useState(() => initialEmplois || [])
+  const [controles, setControles] = useState(() => initialControles || [])
+  const [revisions, setRevisions] = useState(() => initialRevisions || [])
+  const [citations, setCitations] = useState(() => initialCitations || [])
+  const [loading, setLoading] = useState(() => !hasInitialCache)
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
   const [togglingId, setTogglingId] = useState(null)
 
-  const fetchDashboard = useCallback(async () => {
-    if (!user?.id) return
-    setLoading(true)
-    setLoadError('')
-    try {
-      const [matieresData, emploisData, controlesData, revisionsData, citationsResult] =
-        await Promise.all([
-          listMatieres(user.id),
-          listEmplois(user.id),
-          listControles(user.id),
-          listRevisions(user.id),
-          listCitations().catch(() => []),
-        ])
-      setMatieres(matieresData)
-      setEmplois(emploisData)
-      setControles(controlesData)
-      setRevisions(revisionsData)
-      setCitations(citationsResult)
-    } catch (error) {
-      setLoadError(error.message || 'Impossible de charger le tableau de bord.')
-    } finally {
-      setLoading(false)
-    }
-  }, [user?.id])
+  const fetchDashboard = useCallback(
+    async ({ background = false } = {}) => {
+      if (!user?.id) return
+      if (!background) {
+        setLoading(true)
+      }
+      setLoadError('')
+      try {
+        const [matieresData, emploisData, controlesData, revisionsData, citationsResult] =
+          await Promise.all([
+            listMatieres(user.id),
+            listEmplois(user.id),
+            listControles(user.id),
+            listRevisions(user.id),
+            listCitations().catch(() => getCachedCitations() || []),
+          ])
+        setMatieres(matieresData)
+        setEmplois(emploisData)
+        setControles(controlesData)
+        setRevisions(revisionsData)
+        setCitations(citationsResult)
+      } catch (error) {
+        if (!background) {
+          setLoadError(error.message || 'Impossible de charger le tableau de bord.')
+        }
+      } finally {
+        if (!background) {
+          setLoading(false)
+        }
+      }
+    },
+    [user?.id]
+  )
 
   useEffect(() => {
-    fetchDashboard()
-  }, [fetchDashboard])
+    const cachedMatieres = getCachedMatieres(user?.id)
+    const cachedEmplois = getCachedEmplois(user?.id)
+    const cachedControles = getCachedControles(user?.id)
+    const cachedRevisions = getCachedRevisions(user?.id)
+    const cachedCitations = getCachedCitations()
+    if (
+      cachedMatieres !== null &&
+      cachedEmplois !== null &&
+      cachedControles !== null &&
+      cachedRevisions !== null
+    ) {
+      setMatieres(cachedMatieres)
+      setEmplois(cachedEmplois)
+      setControles(cachedControles)
+      setRevisions(cachedRevisions)
+      if (cachedCitations !== null) {
+        setCitations(cachedCitations)
+      }
+      setLoading(false)
+      fetchDashboard({ background: true })
+    } else {
+      fetchDashboard({ background: false })
+    }
+  }, [fetchDashboard, user?.id])
 
   const referenceDate = useMemo(() => new Date(), [controles, revisions, emplois])
   const todayISO = useMemo(() => formatLocalDateISO(referenceDate), [referenceDate])

@@ -1,3 +1,4 @@
+import { fetchWithCache, getCacheKey, invalidateCache, readCache } from '../lib/cache'
 import { supabase } from '../lib/supabase'
 
 function translateRevisionError(error, fallback) {
@@ -18,20 +19,32 @@ function translateRevisionError(error, fallback) {
 }
 
 const REVISION_SELECT =
-  'id, etudiant_id, matiere_id, controle_id, date_revision, heure_debut, heure_fin, statut, priorite, matieres ( id, nom, couleur ), controles ( id, titre, date_controle )'
+  'id, matiere_id, controle_id, date_revision, heure_debut, heure_fin, statut, priorite, matieres ( id, nom, couleur ), controles ( id, titre, date_controle )'
 
-export async function listRevisions(etudiantId) {
-  const { data, error } = await supabase
-    .from('revisions')
-    .select(REVISION_SELECT)
-    .eq('etudiant_id', etudiantId)
-    .order('date_revision', { ascending: true })
-    .order('heure_debut', { ascending: true })
+export function getCachedRevisions(etudiantId) {
+  if (!etudiantId) return null
+  return readCache(getCacheKey('revisions', etudiantId))
+}
 
-  if (error) {
-    throw new Error(translateRevisionError(error, 'Impossible de charger vos révisions.'))
-  }
-  return data || []
+export async function listRevisions(etudiantId, options = {}) {
+  const key = getCacheKey('revisions', etudiantId)
+  return fetchWithCache(
+    key,
+    async () => {
+      const { data, error } = await supabase
+        .from('revisions')
+        .select(REVISION_SELECT)
+        .eq('etudiant_id', etudiantId)
+        .order('date_revision', { ascending: true })
+        .order('heure_debut', { ascending: true })
+
+      if (error) {
+        throw new Error(translateRevisionError(error, 'Impossible de charger vos révisions.'))
+      }
+      return data || []
+    },
+    options
+  )
 }
 
 export async function createRevision({
@@ -62,6 +75,7 @@ export async function createRevision({
   if (error) {
     throw new Error(translateRevisionError(error, 'Impossible de créer cette session de révision.'))
   }
+  invalidateCache(getCacheKey('revisions', etudiantId))
   return data
 }
 
@@ -97,6 +111,7 @@ export async function updateRevision({
       translateRevisionError(error, 'Impossible de modifier cette session de révision.')
     )
   }
+  invalidateCache(getCacheKey('revisions', etudiantId))
   return data
 }
 
@@ -112,6 +127,7 @@ export async function updateRevisionStatut({ id, etudiantId, statut }) {
   if (error) {
     throw new Error(translateRevisionError(error, 'Impossible de mettre à jour le statut.'))
   }
+  invalidateCache(getCacheKey('revisions', etudiantId))
   return data
 }
 
@@ -127,4 +143,5 @@ export async function deleteRevision({ id, etudiantId }) {
       translateRevisionError(error, 'Impossible de supprimer cette session de révision.')
     )
   }
+  invalidateCache(getCacheKey('revisions', etudiantId))
 }

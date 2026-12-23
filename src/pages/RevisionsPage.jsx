@@ -27,12 +27,13 @@ import {
   PRIORITES_REVISIONS,
   trouverConflitRevisionAvecCours,
 } from '../lib/horaires'
-import { listControles } from '../services/controlesService'
-import { listEmplois } from '../services/emploisService'
-import { listMatieres } from '../services/matieresService'
+import { getCachedControles, listControles } from '../services/controlesService'
+import { getCachedEmplois, listEmplois } from '../services/emploisService'
+import { getCachedMatieres, listMatieres } from '../services/matieresService'
 import {
   createRevision,
   deleteRevision,
+  getCachedRevisions,
   listRevisions,
   updateRevision,
   updateRevisionStatut,
@@ -57,11 +58,23 @@ export default function RevisionsPage() {
   const formDialogRef = useRef(null)
   const formTitleId = useId()
 
-  const [matieres, setMatieres] = useState([])
-  const [emplois, setEmplois] = useState([])
-  const [controles, setControles] = useState([])
-  const [revisions, setRevisions] = useState([])
-  const [loading, setLoading] = useState(true)
+  const initialMatieres = getCachedMatieres(user?.id)
+  const initialEmplois = getCachedEmplois(user?.id)
+  const initialControles = getCachedControles(user?.id)
+  const initialRevisions = getCachedRevisions(user?.id)
+  const hasInitialCache =
+    initialMatieres !== null &&
+    initialEmplois !== null &&
+    initialControles !== null &&
+    initialRevisions !== null
+
+  const [matieres, setMatieres] = useState(() => initialMatieres || [])
+  const [emplois, setEmplois] = useState(() => initialEmplois || [])
+  const [controles, setControles] = useState(() => initialControles || [])
+  const [revisions, setRevisions] = useState(() =>
+    initialRevisions ? sortRevisions(initialRevisions) : []
+  )
+  const [loading, setLoading] = useState(() => !hasInitialCache)
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
 
@@ -84,31 +97,58 @@ export default function RevisionsPage() {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
 
-  const fetchData = useCallback(async () => {
-    if (!user?.id) return
-    setLoading(true)
-    setLoadError('')
-    try {
-      const [matieresData, emploisData, controlesData, revisionsData] = await Promise.all([
-        listMatieres(user.id),
-        listEmplois(user.id),
-        listControles(user.id),
-        listRevisions(user.id),
-      ])
-      setMatieres(matieresData)
-      setEmplois(emploisData)
-      setControles(controlesData)
-      setRevisions(sortRevisions(revisionsData))
-    } catch (error) {
-      setLoadError(error.message || 'Impossible de charger vos révisions.')
-    } finally {
-      setLoading(false)
-    }
-  }, [user?.id])
+  const fetchData = useCallback(
+    async ({ background = false } = {}) => {
+      if (!user?.id) return
+      if (!background) {
+        setLoading(true)
+      }
+      setLoadError('')
+      try {
+        const [matieresData, emploisData, controlesData, revisionsData] = await Promise.all([
+          listMatieres(user.id),
+          listEmplois(user.id),
+          listControles(user.id),
+          listRevisions(user.id),
+        ])
+        setMatieres(matieresData)
+        setEmplois(emploisData)
+        setControles(controlesData)
+        setRevisions(sortRevisions(revisionsData))
+      } catch (error) {
+        if (!background) {
+          setLoadError(error.message || 'Impossible de charger vos révisions.')
+        }
+      } finally {
+        if (!background) {
+          setLoading(false)
+        }
+      }
+    },
+    [user?.id]
+  )
 
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    const cachedMatieres = getCachedMatieres(user?.id)
+    const cachedEmplois = getCachedEmplois(user?.id)
+    const cachedControles = getCachedControles(user?.id)
+    const cachedRevisions = getCachedRevisions(user?.id)
+    if (
+      cachedMatieres !== null &&
+      cachedEmplois !== null &&
+      cachedControles !== null &&
+      cachedRevisions !== null
+    ) {
+      setMatieres(cachedMatieres)
+      setEmplois(cachedEmplois)
+      setControles(cachedControles)
+      setRevisions(sortRevisions(cachedRevisions))
+      setLoading(false)
+      fetchData({ background: true })
+    } else {
+      fetchData({ background: false })
+    }
+  }, [fetchData, user?.id])
 
   useEffect(() => {
     const dialog = formDialogRef.current

@@ -1,3 +1,4 @@
+import { fetchWithCache, getCacheKey, invalidateCache, readCache } from '../lib/cache'
 import { supabase } from '../lib/supabase'
 
 function translateMatiereError(error, fallback) {
@@ -17,17 +18,31 @@ function translateMatiereError(error, fallback) {
   return fallback
 }
 
-export async function listMatieres(etudiantId) {
-  const { data, error } = await supabase
-    .from('matieres')
-    .select('id, etudiant_id, nom, couleur')
-    .eq('etudiant_id', etudiantId)
-    .order('nom', { ascending: true })
+const MATIERE_SELECT = 'id, nom, couleur'
 
-  if (error) {
-    throw new Error(translateMatiereError(error, 'Impossible de charger vos matières.'))
-  }
-  return data || []
+export function getCachedMatieres(etudiantId) {
+  if (!etudiantId) return null
+  return readCache(getCacheKey('matieres', etudiantId))
+}
+
+export async function listMatieres(etudiantId, options = {}) {
+  const key = getCacheKey('matieres', etudiantId)
+  return fetchWithCache(
+    key,
+    async () => {
+      const { data, error } = await supabase
+        .from('matieres')
+        .select(MATIERE_SELECT)
+        .eq('etudiant_id', etudiantId)
+        .order('nom', { ascending: true })
+
+      if (error) {
+        throw new Error(translateMatiereError(error, 'Impossible de charger vos matières.'))
+      }
+      return data || []
+    },
+    options
+  )
 }
 
 export async function createMatiere({ etudiantId, nom, couleur }) {
@@ -39,12 +54,13 @@ export async function createMatiere({ etudiantId, nom, couleur }) {
       nom: cleanNom,
       couleur,
     })
-    .select('id, etudiant_id, nom, couleur')
+    .select(MATIERE_SELECT)
     .single()
 
   if (error) {
     throw new Error(translateMatiereError(error, 'Impossible de créer la matière.'))
   }
+  invalidateCache(getCacheKey('matieres', etudiantId))
   return data
 }
 
@@ -58,12 +74,18 @@ export async function updateMatiere({ id, etudiantId, nom, couleur }) {
     })
     .eq('id', id)
     .eq('etudiant_id', etudiantId)
-    .select('id, etudiant_id, nom, couleur')
+    .select(MATIERE_SELECT)
     .single()
 
   if (error) {
     throw new Error(translateMatiereError(error, 'Impossible de modifier la matière.'))
   }
+  invalidateCache([
+    getCacheKey('matieres', etudiantId),
+    getCacheKey('emplois', etudiantId),
+    getCacheKey('controles', etudiantId),
+    getCacheKey('revisions', etudiantId),
+  ])
   return data
 }
 
@@ -77,4 +99,10 @@ export async function deleteMatiere({ id, etudiantId }) {
   if (error) {
     throw new Error(translateMatiereError(error, 'Impossible de supprimer la matière.'))
   }
+  invalidateCache([
+    getCacheKey('matieres', etudiantId),
+    getCacheKey('emplois', etudiantId),
+    getCacheKey('controles', etudiantId),
+    getCacheKey('revisions', etudiantId),
+  ])
 }

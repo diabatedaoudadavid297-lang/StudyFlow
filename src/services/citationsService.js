@@ -1,5 +1,8 @@
+import { fetchWithCache, getCacheKey, readCache } from '../lib/cache'
 import { formatLocalDateISO } from '../lib/dates'
 import { supabase } from '../lib/supabase'
+
+const CITATIONS_KEY = getCacheKey('citations', 'global')
 
 /**
  * Calcule un index deterministe sur 24h a partir de la date locale "YYYY-MM-DD".
@@ -24,18 +27,28 @@ export function choisirCitationDuJour(citations, referenceDate = new Date()) {
   return sorted[index] ?? null
 }
 
-export async function listCitations() {
-  const { data, error } = await supabase
-    .from('citations')
-    .select('id, texte, auteur')
-    .order('id', { ascending: true })
+export function getCachedCitations() {
+  return readCache(CITATIONS_KEY)
+}
 
-  if (error) {
-    const message = (error?.message || '').toLowerCase()
-    if (message.includes('failed to fetch') || message.includes('network')) {
-      throw new Error('Impossible de charger la citation du jour (problème réseau).')
-    }
-    throw new Error('Impossible de charger la citation du jour.')
-  }
-  return data || []
+export async function listCitations(options = {}) {
+  return fetchWithCache(
+    CITATIONS_KEY,
+    async () => {
+      const { data, error } = await supabase
+        .from('citations')
+        .select('id, texte, auteur')
+        .order('id', { ascending: true })
+
+      if (error) {
+        const message = (error?.message || '').toLowerCase()
+        if (message.includes('failed to fetch') || message.includes('network')) {
+          throw new Error('Impossible de charger la citation du jour (problème réseau).')
+        }
+        throw new Error('Impossible de charger la citation du jour.')
+      }
+      return data || []
+    },
+    options
+  )
 }

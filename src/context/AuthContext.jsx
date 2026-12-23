@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { clearCache } from '../lib/cache'
 import { supabase } from '../lib/supabase'
 
 const AuthContext = createContext(null)
@@ -40,7 +41,7 @@ export function getAuthErrorMessage(error) {
 async function loadEtudiantProfile(userId) {
   const { data, error } = await supabase
     .from('etudiants')
-    .select('id, nom, created_at')
+    .select('id, nom')
     .eq('id', userId)
     .maybeSingle()
 
@@ -56,6 +57,7 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const activeRequestRef = useRef(0)
+  const lastUserIdRef = useRef(null)
 
   const syncProfile = useCallback(async (nextUser) => {
     const requestId = ++activeRequestRef.current
@@ -83,8 +85,10 @@ export function AuthProvider({ children }) {
           return
         }
         const initialUser = data.session?.user ?? null
+        lastUserIdRef.current = initialUser?.id ?? null
         setUser(initialUser)
-        await syncProfile(initialUser)
+        setLoading(false)
+        syncProfile(initialUser)
       } finally {
         if (mounted) {
           setLoading(false)
@@ -99,6 +103,11 @@ export function AuthProvider({ children }) {
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!mounted) return
       const nextUser = nextSession?.user ?? null
+      const nextUserId = nextUser?.id ?? null
+      if (lastUserIdRef.current !== null && lastUserIdRef.current !== nextUserId) {
+        clearCache()
+      }
+      lastUserIdRef.current = nextUserId
       setUser(nextUser)
       // Evite d'attendre une requete DB directement dans le callback onAuthStateChange.
       setTimeout(() => {
@@ -145,6 +154,7 @@ export function AuthProvider({ children }) {
   const signOut = useCallback(async () => {
     const { error } = await supabase.auth.signOut()
     if (!error) {
+      clearCache()
       setUser(null)
       setProfile(null)
     }
