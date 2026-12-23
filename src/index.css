@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="saas-indigo-dark"], [data-theme="saas-indigo-dark"] *));
+
 @plugin "daisyui" {
   themes: false;
 }
@@ -46,6 +48,49 @@
   --noise: 0;
 }
 
+@plugin "daisyui/theme" {
+  name: "saas-indigo-dark";
+  color-scheme: dark;
+
+  --color-base-100: #1e293b;
+  --color-base-200: #0f172a;
+  --color-base-300: #334155;
+  --color-base-content: #f8fafc;
+
+  --color-primary: #6366f1;
+  --color-primary-content: #ffffff;
+
+  --color-secondary: #94a3b8;
+  --color-secondary-content: #0f172a;
+
+  --color-accent: #818cf8;
+  --color-accent-content: #0f172a;
+
+  --color-neutral: #0f172a;
+  --color-neutral-content: #f8fafc;
+
+  --color-info: #38bdf8;
+  --color-info-content: #0f172a;
+
+  --color-success: #10b981;
+  --color-success-content: #0f172a;
+
+  --color-warning: #f59e0b;
+  --color-warning-content: #0f172a;
+
+  --color-error: #f87171;
+  --color-error-content: #0f172a;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.625rem;
+  --radius-box: 0.875rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
 @layer base {
   html {
     font-family:
@@ -71,7 +116,14 @@
   transition:
     border-color 160ms ease,
     box-shadow 160ms ease,
-    transform 160ms ease;
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+[data-theme="saas-indigo-dark"] .surface-card {
+  box-shadow:
+    0 1px 2px 0 rgb(2 6 23 / 0.35),
+    0 1px 3px -1px rgb(2 6 23 / 0.25);
 }
 
 .surface-card-hover:hover {
@@ -81,11 +133,24 @@
     0 2px 4px -2px rgb(15 23 42 / 0.04);
 }
 
+[data-theme="saas-indigo-dark"] .surface-card-hover:hover {
+  border-color: #475569;
+  box-shadow:
+    0 6px 14px -3px rgb(2 6 23 / 0.45),
+    0 2px 6px -2px rgb(2 6 23 / 0.3);
+}
+
 .auth-backdrop {
   background-color: var(--color-base-200);
   background-image:
     radial-gradient(at 15% 15%, rgb(79 70 229 / 0.07) 0px, transparent 48%),
     radial-gradient(at 85% 85%, rgb(37 99 235 / 0.06) 0px, transparent 48%);
+}
+
+[data-theme="saas-indigo-dark"] .auth-backdrop {
+  background-image:
+    radial-gradient(at 15% 15%, rgb(99 102 241 / 0.16) 0px, transparent 48%),
+    radial-gradient(at 85% 85%, rgb(56 189 248 / 0.1) 0px, transparent 48%);
 }
 
 dialog:modal {
@@ -97,4 +162,8 @@ dialog::backdrop {
   overflow: hidden;
   background-color: rgb(15 23 42 / 0.42);
   backdrop-filter: blur(2px);
+}
+
+[data-theme="saas-indigo-dark"] dialog::backdrop {
+  background-color: rgb(2 6 23 / 0.68);
 }

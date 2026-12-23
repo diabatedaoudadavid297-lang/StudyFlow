@@ -12,9 +12,13 @@ import {
   ListChecks,
   MapPin,
   Quote,
+  Trophy,
   X,
+  Zap,
 } from 'lucide-react'
+import DefiExpressModal from '../components/DefiExpressModal'
 import { useAuth } from '../context/AuthContext'
+import { readAllBestScores } from '../lib/defiExpress'
 import {
   formatCoefficient,
   formatDateFR,
@@ -78,6 +82,8 @@ export default function DashboardPage() {
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
   const [togglingId, setTogglingId] = useState(null)
+  const [defiOpen, setDefiOpen] = useState(false)
+  const [bestScores, setBestScores] = useState(() => readAllBestScores())
 
   const fetchDashboard = useCallback(
     async ({ background = false } = {}) => {
@@ -600,6 +606,43 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+
+      <div className="surface-card surface-card-hover flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Zap className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <div className="min-w-0 space-y-0.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm font-bold text-base-content">Pause rapide : Défi Express</p>
+              {Math.max(bestScores.calc, bestScores.binary) > 0 && (
+                <span className="badge badge-ghost badge-xs gap-1 font-mono tabular-nums">
+                  <Trophy className="h-2.5 w-2.5" strokeWidth={2} aria-hidden="true" />
+                  Record : {Math.max(bestScores.calc, bestScores.binary)}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-base-content/65">
+              Calcul mental ou binaire vers décimal en 45 secondes, 100 % hors ligne.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setDefiOpen(true)}
+          className="btn btn-primary btn-sm shrink-0 gap-1.5"
+        >
+          <Zap className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+          <span>Lancer un défi</span>
+        </button>
+      </div>
+
+      <DefiExpressModal
+        open={defiOpen}
+        onClose={() => setDefiOpen(false)}
+        onBestScoreChange={setBestScores}
+      />
     </section>
   )
 }

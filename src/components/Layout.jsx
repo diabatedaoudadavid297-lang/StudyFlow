@@ -9,9 +9,12 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
+  Moon,
+  Sun,
   User,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/ThemeContext'
 
 const navItems = [
   { to: '/', label: 'Tableau de bord', shortLabel: 'Accueil', icon: LayoutDashboard, end: true },
@@ -23,6 +26,7 @@ const navItems = [
 
 export default function Layout() {
   const { user, profile, signOut } = useAuth()
+  const { isDark, toggleTheme } = useTheme()
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState('')
@@ -50,16 +54,32 @@ export default function Layout() {
   return (
     <div className="min-h-dvh bg-base-200 text-base-content md:flex">
       <aside className="md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:border-r md:border-base-300 md:bg-base-100">
-        <div className="hidden items-center gap-3 border-b border-base-300/80 px-5 py-5 md:flex">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-content shadow-xs">
-            <GraduationCap className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold tracking-tight text-base-content">
-              StudyFlow
-            </p>
-            <p className="truncate text-xs text-base-content/55">Espace étudiant</p>
+        <div className="hidden items-center justify-between gap-2 border-b border-base-300/80 px-5 py-5 md:flex">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-content shadow-xs">
+              <GraduationCap className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold tracking-tight text-base-content">
+                StudyFlow
+              </p>
+              <p className="truncate text-xs text-base-content/55">Espace étudiant</p>
+            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Activer le mode clair' : 'Activer le mode sombre'}
+            title={isDark ? 'Mode clair' : 'Mode sombre'}
+            className="btn btn-ghost btn-sm btn-square shrink-0 rounded-lg text-base-content/65 hover:bg-base-200 hover:text-base-content"
+          >
+            {isDark ? (
+              <Sun className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            )}
+          </button>
         </div>
 
         <nav
@@ -136,7 +156,7 @@ export default function Layout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-base-300 bg-base-100/95 px-4 py-2.5 backdrop-blur-md md:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-base-300 bg-base-100/95 px-4 py-2.5 backdrop-blur-md md:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-content shadow-xs">
               <GraduationCap className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
@@ -149,16 +169,31 @@ export default function Layout() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSignOut}
-            disabled={signingOut}
-            aria-label="Déconnexion"
-            className="btn btn-ghost btn-sm shrink-0 gap-1.5 rounded-lg px-2 text-base-content/75 hover:bg-error/10 hover:text-error sm:px-3"
-          >
-            <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            <span className="hidden text-xs font-medium sm:inline">Déconnexion</span>
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Activer le mode clair' : 'Activer le mode sombre'}
+              className="btn btn-ghost btn-sm btn-square rounded-lg text-base-content/75 hover:bg-base-200 hover:text-base-content"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              aria-label="Déconnexion"
+              className="btn btn-ghost btn-sm shrink-0 gap-1.5 rounded-lg px-2 text-base-content/75 hover:bg-error/10 hover:text-error sm:px-3"
+            >
+              <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              <span className="hidden text-xs font-medium sm:inline">Déconnexion</span>
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 px-4 pb-24 pt-6 sm:px-6 md:px-10 md:pb-12 md:pt-9">
